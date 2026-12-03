@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import typer
@@ -23,6 +24,26 @@ from .config import (
     save_config,
 )
 from .scanner import LanScanner
+
+
+def _configure_stdio() -> None:
+    """把非 UTF-8 的 stdout/stderr 切到 UTF-8，避免 Windows 终端输出 emoji 时崩溃。"""
+    for stream in (sys.stdout, sys.stderr):
+        if stream is None:
+            continue
+        encoding = (getattr(stream, "encoding", "") or "").lower().replace("-", "")
+        if encoding.startswith("utf"):
+            continue
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is None:
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
+
+
+_configure_stdio()
 
 app = typer.Typer(
     name="lan-scan",

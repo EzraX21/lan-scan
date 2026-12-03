@@ -14,6 +14,7 @@
 - CLI 修复 `--port` / `--workers` / `--timeout` 传 `0` 时被默认值覆盖的问题；
   新增 `--version`；扫描输出目录自动创建并处理写入错误。
 - 扫描器支持注入 prober；探测 socket 统一在 `finally` 中关闭。
+- 修复 Windows 非 UTF-8 终端输出 emoji 时崩溃：启动时把 stdout/stderr 切到 UTF-8。
 - 新增 pytest 测试、ruff 配置、CI、pre-commit、MIT 许可证和完整 README。
 - 新增 PyInstaller 单文件构建与 `release.yml`：打 `v*` tag 时发布
   Linux x64 / Windows x64 / macOS arm64 产物及 SHA256。

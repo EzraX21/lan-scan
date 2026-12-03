@@ -103,3 +103,38 @@ def test_config_command_writes_file(monkeypatch: pytest.MonkeyPatch, tmp_path: P
     assert saved["timeout"] == 0.5
     assert saved["workers"] == 10
     assert saved["style"] == "plain"
+
+
+class FakeStream:
+    def __init__(self, encoding: str) -> None:
+        self.encoding = encoding
+        self.kwargs: dict[str, str] | None = None
+
+    def reconfigure(self, **kwargs: str) -> None:
+        self.kwargs = kwargs
+
+
+def test_configure_stdio_switches_non_utf8_streams(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = FakeStream("cp1252")
+    err = FakeStream("cp1252")
+    monkeypatch.setattr(cli.sys, "stdout", out)
+    monkeypatch.setattr(cli.sys, "stderr", err)
+
+    cli._configure_stdio()
+
+    assert out.kwargs == {"encoding": "utf-8", "errors": "replace"}
+    assert err.kwargs == {"encoding": "utf-8", "errors": "replace"}
+
+
+def test_configure_stdio_keeps_utf8_streams(monkeypatch: pytest.MonkeyPatch) -> None:
+    out = FakeStream("UTF-8")
+    err = FakeStream("utf-8")
+    monkeypatch.setattr(cli.sys, "stdout", out)
+    monkeypatch.setattr(cli.sys, "stderr", err)
+
+    cli._configure_stdio()
+
+    assert out.kwargs is None
+    assert err.kwargs is None
