@@ -1,5 +1,7 @@
 # Design — organize-pyscan
 
+> 后续变更 `flatten-pyscan-layout` 已将包移至根目录 `pyscan/`；本文保留当时的 src layout 设计记录。
+
 ## Approach
 
 采用 `src/` layout + hatchling 构建后端：

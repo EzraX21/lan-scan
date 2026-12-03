@@ -6,25 +6,30 @@
   },
   "changes": {},
   "version": 1,
-  "updatedAt": "2026-12-03T01:15:12.810Z",
+  "updatedAt": "2026-12-03T01:18:16.989Z",
   "archived": [
     {
       "slug": "organize-pyscan",
       "at": "2026-12-03T01:14:29.441Z",
       "path": "/home/xin/.dsh/projects/default-workspace-42/openspec/changes/archive/2026-12-03-organize-pyscan"
+    },
+    {
+      "slug": "flatten-pyscan-layout",
+      "at": "2026-12-03T01:18:13.135Z",
+      "path": "/home/xin/.dsh/projects/default-workspace-42/openspec/changes/archive/2026-12-03-flatten-pyscan-layout"
     }
   ],
   "lastHandoff": {
-    "at": "2026-12-03T01:15:12.810Z",
+    "at": "2026-12-03T01:18:16.989Z",
     "agent": "session-6f61ad9e-de0b-4c6b-8dcf-cc14cd735bcd",
-    "turn": 1,
-    "file": "sessions/2026-12-03T01-15-12-782Z.md",
+    "turn": 2,
+    "file": "sessions/2026-12-03T01-18-16-988Z.md",
     "next": [
-      "阅读 openspec/changes/archive/2026-12-03-organize-pyscan/ 了解本次整理范围与设计决策。",
-      "新增功能前先为 pyscan-cli 建立 capability spec，再开新的 change。",
+      "项目已完成整理：根目录 `pyscan/` 包，无 src layout；入口 `pyscan` / `python -m pyscan`。",
       "修改代码后运行：uv sync --extra dev && uv run pytest -q && uv run ruff check . && uv run ruff format --check .",
       "验证 CLI：uv run pyscan --help、uv run pyscan health --protocol none。",
-      "发布构建：uv build。"
+      "发布构建：uv build。",
+      "后续功能扩展先补 pyscan-cli capability spec，再开新 change。"
     ]
   }
 }

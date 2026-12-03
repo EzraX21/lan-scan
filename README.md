@@ -181,7 +181,7 @@ PYSCAN_SUBNET=10.0.0 PYSCAN_PROTOCOL=http PYSCAN_PORT=8080 \
 ├── pyproject.toml
 ├── README.md
 ├── uv.lock
-├── src/pyscan/
+├── pyscan/
 │   ├── __init__.py
 │   ├── __main__.py
 │   ├── cli.py
@@ -216,7 +216,7 @@ uv run pytest tests/test_prober.py -q
 - 旧版 `python main.py <command>` 改为 `pyscan <command>` 或
   `python -m pyscan <command>`。
 - 源码从根目录的 `main.py` / `config.py` / `prober.py` / `scanner.py`
-  移入 `src/pyscan/`，自定义脚本请改为 `from pyscan.prober import DeviceProber`
+  移入 `pyscan/`，自定义脚本请改为 `from pyscan.prober import DeviceProber`
   这类导入。
 - 配置默认路径从 `~/.lan-scanner.json` 改为平台配置目录；旧文件会被自动读取，
   下次保存时写入新路径。

@@ -26,11 +26,11 @@ dev = [
 pyscan = "pyscan.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/pyscan"]
+packages = ["pyscan"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["."]
 addopts = "-ra"
 
 [tool.ruff]
@@ -41,4 +41,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
-"src/pyscan/cli.py" = ["B008"]
+"pyscan/cli.py" = ["B008"]
