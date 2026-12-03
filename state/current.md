@@ -1,5 +1,5 @@
 # Current state
 
-- Focus: GitHub 仓库：https://github.com/EzraX21/lan-scan（public，main）。
-- Last handoff: `sessions/2026-12-03T01-41-01-299Z.md`
+- Focus: 仓库：https://github.com/EzraX21/lan-scan；Release v0.2.0 已有三平台单文件 + SHA256。
+- Last handoff: `sessions/2026-12-03T01-48-56-471Z.md`
 - Open changes: 0

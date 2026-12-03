@@ -6,7 +6,7 @@
   },
   "changes": {},
   "version": 1,
-  "updatedAt": "2026-12-03T01:41:01.301Z",
+  "updatedAt": "2026-12-03T01:48:56.472Z",
   "archived": [
     {
       "slug": "organize-pyscan",
@@ -40,16 +40,16 @@
     }
   ],
   "lastHandoff": {
-    "at": "2026-12-03T01:41:01.301Z",
+    "at": "2026-12-03T01:48:56.472Z",
     "agent": "session-6f61ad9e-de0b-4c6b-8dcf-cc14cd735bcd",
     "turn": 5,
-    "file": "sessions/2026-12-03T01-41-01-299Z.md",
+    "file": "sessions/2026-12-03T01-48-56-471Z.md",
     "next": [
-      "GitHub 仓库：https://github.com/EzraX21/lan-scan（public，main）。",
-      "命名：发行包/仓库 lan-scan，Python 包 lan_scan，命令 lan-scan，模块 python -m lan_scan；环境变量 LAN_SCAN_*，配置 ~/.config/lan-scan/config.json。",
-      "验证：uv sync --all-extras && uv run pytest -q；uv run lan-scan --version；uv build；uv run pyinstaller --clean --noconfirm lan-scan.spec。",
-      "首次发布：git tag v0.2.0 && git push origin v0.2.0，然后查看 release workflow 产物。",
-      "安装：install.sh / install.ps1 默认仓库已改为 EzraX21/lan-scan。"
+      "仓库：https://github.com/EzraX21/lan-scan；Release v0.2.0 已有三平台单文件 + SHA256。",
+      "一键安装：curl -fsSL https://raw.githubusercontent.com/EzraX21/lan-scan/main/install.sh | sh（Windows 用 install.ps1）。",
+      "README 演示：docs/demo.gif；用 agg + Noto Sans Mono CJK 渲染，源码在 README 的「🎬 演示」。",
+      "验证：uv sync --all-extras && uv run pytest -q（56 个）；uv run ruff check src tests packaging；uv build；uv run pyinstaller --clean --noconfirm lan-scan.spec。",
+      "后续：如需重新生成 GIF，参考会话中 .demo-work 的 cast/agg 命令（临时目录已清理）。"
     ]
   }
 }

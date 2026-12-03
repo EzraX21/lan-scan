@@ -30,7 +30,7 @@ Then implement, verify, and archive the change when its tasks are done. The `spe
 
 - (No capability specs yet; add `openspec/specs/<capability>/spec.md`.)
 
-_Last generated: 2026-12-03T01:41:01.302Z_
+_Last generated: 2026-12-03T01:48:56.473Z_
 <!-- dsh-spec-kit:end -->
 
 ## User notes
