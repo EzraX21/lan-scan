@@ -6,7 +6,7 @@
   },
   "changes": {},
   "version": 1,
-  "updatedAt": "2026-12-03T01:29:15.860Z",
+  "updatedAt": "2026-12-03T01:35:06.454Z",
   "archived": [
     {
       "slug": "organize-pyscan",
@@ -27,19 +27,24 @@
       "slug": "reference-architecture",
       "at": "2026-12-03T01:29:10.665Z",
       "path": "/home/xin/.dsh/projects/default-workspace-42/openspec/changes/archive/2026-12-03-reference-architecture"
+    },
+    {
+      "slug": "release-packaging",
+      "at": "2026-12-03T01:35:00.419Z",
+      "path": "/home/xin/.dsh/projects/default-workspace-42/openspec/changes/archive/2026-12-03-release-packaging"
     }
   ],
   "lastHandoff": {
-    "at": "2026-12-03T01:29:15.860Z",
+    "at": "2026-12-03T01:35:06.453Z",
     "agent": "session-6f61ad9e-de0b-4c6b-8dcf-cc14cd735bcd",
-    "turn": 3,
-    "file": "sessions/2026-12-03T01-29-15-858Z.md",
+    "turn": 4,
+    "file": "sessions/2026-12-03T01-35-06-452Z.md",
     "next": [
-      "最终架构：src/pyscan 包，console script `pyscan`，同时支持 `python -m pyscan`；构建用 uv_build，MIT 许可证。",
-      "首次使用：uv sync --extra dev（或 uv tool install .）。",
-      "验证：uv run pytest -q、uv run ruff check .、uv run ruff format --check .、uv run pyscan --version、uv run pyscan health --protocol none。",
-      "构建：uv build，wheel 内应包含 `pyscan` 包、LICENSE 和 `pyscan = pyscan._entry:main` 入口。",
-      "后续功能扩展先补 pyscan-cli capability spec，再开新 change。"
+      "发布链路：PyInstaller spec + release.yml 在 v* tag 时构建 pyscan-linux-x64 / pyscan-windows-x64 / pyscan-macos-arm64，并生成 SHA256。",
+      "安装脚本：install.sh（Linux/macOS）与 install.ps1（Windows），默认仓库 EzraX21/pyscan，可用 --repo / PYSCAN_REPO 覆盖。",
+      "本地验证：uv sync --all-extras；uv run pyinstaller --clean --noconfirm pyscan.spec；./dist/pyscan --version。",
+      "常规验证：uv run pytest -q、uv run ruff check src tests packaging、uv run ruff format --check src tests packaging、uv build。",
+      "首次发布：创建 GitHub 仓库并推送，打 v0.2.0 tag，等待 release workflow 产出三个平台文件。"
     ]
   }
 }

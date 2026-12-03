@@ -13,6 +13,8 @@ pyscan 解决的是「只能通过 SOCKS5/HTTP 代理访问目标路由器内网
 - 按 62078 / 445 / 22 / 5000 / 80 / 8080 的协议特征识别设备。
 - CLI 提供 `config`、`health`、`scan` 三个命令，输出 rich 表格、plain 文本或 JSON。
 - 配置支持平台默认路径、环境变量覆盖和旧版配置兼容。
+- GitHub Release 提供 Linux x64 / Windows x64 / macOS arm64 单文件程序，
+  `install.sh` / `install.ps1` 负责下载、校验和安装。
 
 ## Constraints
 
@@ -20,6 +22,7 @@ pyscan 解决的是「只能通过 SOCKS5/HTTP 代理访问目标路由器内网
 - Typer 固定在 0.19.x：0.20+ 会把 `--help` / `--version` 渲染成 `<bool>`。
 - 扫描范围固定为 /24，不实现任意 CIDR 或端口范围扫描。
 - 识别是启发式的，不承诺 100% 准确；不进行登录、漏洞利用或凭证尝试。
+- 预编译产物只覆盖 Linux x64、Windows x64、macOS arm64；其他平台走源码安装。
 
 ## Conventions
 

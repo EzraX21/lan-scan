@@ -14,6 +14,9 @@
   新增 `--version`；扫描输出目录自动创建并处理写入错误。
 - 扫描器支持注入 prober；探测 socket 统一在 `finally` 中关闭。
 - 新增 pytest 测试、ruff 配置、CI、pre-commit、MIT 许可证和完整 README。
+- 新增 PyInstaller 单文件构建与 `release.yml`：打 `v*` tag 时发布
+  Linux x64 / Windows x64 / macOS arm64 产物及 SHA256。
+- 新增 `install.sh` / `install.ps1` 一键安装脚本，支持指定版本、安装目录和仓库。
 
 ### 移除
 

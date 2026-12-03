@@ -1,0 +1,95 @@
+name: Release
+
+# 打 v* tag 时构建各平台单文件可执行程序，挂到 GitHub Release。
+# pyscan 不发布到 PyPI：用户下载即用，或者用 install.sh / install.ps1 一键安装。
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset: pyscan-linux-x64
+          - os: windows-latest
+            asset: pyscan-windows-x64
+          # 只出 Apple Silicon 的 macOS 产物；Intel Mac 走源码安装（见 install.sh）
+          - os: macos-latest
+            asset: pyscan-macos-arm64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install dependencies
+        # packaging extra 里包含 pyinstaller
+        run: uv sync --locked --all-extras
+
+      - name: Build single-file executable
+        run: uv run pyinstaller --clean --noconfirm pyscan.spec
+
+      - name: Smoke-test the executable
+        shell: bash
+        run: |
+          ./dist/pyscan${EXE} --version
+          ./dist/pyscan${EXE} health --protocol none
+        env:
+          EXE: ${{ runner.os == 'Windows' && '.exe' || '' }}
+
+      - name: Package (Linux / macOS)
+        if: runner.os != 'Windows'
+        run: |
+          tar -czf "${ASSET}.tar.gz" -C dist pyscan
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "${ASSET}.tar.gz" > "${ASSET}.tar.gz.sha256"
+          else
+            shasum -a 256 "${ASSET}.tar.gz" > "${ASSET}.tar.gz.sha256"
+          fi
+        env:
+          ASSET: ${{ matrix.asset }}
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/pyscan.exe -DestinationPath "${{ matrix.asset }}.zip"
+          (Get-FileHash "${{ matrix.asset }}.zip" -Algorithm SHA256).Hash.ToLower() + "  ${{ matrix.asset }}.zip" | Out-File "${{ matrix.asset }}.zip.sha256" -Encoding ascii
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            ${{ matrix.asset }}.tar.gz
+            ${{ matrix.asset }}.tar.gz.sha256
+            ${{ matrix.asset }}.zip
+            ${{ matrix.asset }}.zip.sha256
+          fail_on_unmatched_files: false
+
+  record-deployment:
+    name: record deployment
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: release
+      url: https://github.com/${{ github.repository }}/releases/tag/${{ github.ref_name }}
+    steps:
+      - name: Summary
+        run: |
+          echo "### 已发布 ${{ github.ref_name }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "产物：linux-x64 / windows-x64 / macos-arm64（含 sha256）" >> "$GITHUB_STEP_SUMMARY"

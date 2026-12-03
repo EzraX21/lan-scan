@@ -27,3 +27,8 @@ Thumbs.db
 scan-result.json
 scan.json
 result.json
+
+# Local release artifacts
+pyscan-*-*.tar.gz
+pyscan-*-*.zip
+pyscan-*-*.sha256

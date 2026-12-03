@@ -1,5 +1,5 @@
 # Current state
 
-- Focus: 最终架构：src/pyscan 包，console script `pyscan`，同时支持 `python -m pyscan`；构建用 uv_build，MIT 许可证。
-- Last handoff: `sessions/2026-12-03T01-29-15-858Z.md`
+- Focus: 发布链路：PyInstaller spec + release.yml 在 v* tag 时构建 pyscan-linux-x64 / pyscan-windows-x64 / pyscan-macos-arm64，并生成 SHA256。
+- Last handoff: `sessions/2026-12-03T01-35-06-452Z.md`
 - Open changes: 0

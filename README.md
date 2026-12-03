@@ -40,44 +40,90 @@ $ pyscan scan -s 192.168.1 --protocol none
 
 ## 📦 安装
 
-本项目未发布到 PyPI，从当前源码安装即可。
+pyscan 不发布到 PyPI。优先用 GitHub Release 的单文件程序；没有对应平台的产物时，
+可以走源码安装。
 
-### 方式一：uv tool（推荐）
+### 方式一：一条命令安装（推荐）
+
+Linux / macOS：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/EzraX21/pyscan/main/install.sh | sh
+```
+
+Windows PowerShell：
+
+```powershell
+irm https://raw.githubusercontent.com/EzraX21/pyscan/main/install.ps1 | iex
+```
+
+脚本做的事：识别系统和架构 → 从最新 Release 下载对应单文件 → 校验 SHA256 →
+装到 `~/.local/bin`（Windows 是 `%LOCALAPPDATA%\pyscan`）→ 提示把目录加进 PATH。
+
+装指定版本 / 指定目录：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/EzraX21/pyscan/main/install.sh \
+  | sh -s -- --version v0.2.0 --dir ~/bin
+```
+
+> 安装脚本默认仓库是 `EzraX21/pyscan`。如果实际仓库名不同，替换上面的 URL；
+> `install.sh` 也可以用 `--repo owner/repo` 或 `PYSCAN_REPO` 覆盖。
+
+### 方式二：手动下载
+
+到 [Releases](https://github.com/EzraX21/pyscan/releases) 下载对应平台的文件：
+
+| 平台 | 文件 |
+| :--- | :--- |
+| Linux x86_64 | `pyscan-linux-x64.tar.gz` |
+| Windows x86_64 | `pyscan-windows-x64.zip` |
+| macOS Apple Silicon | `pyscan-macos-arm64.tar.gz` |
+
+每个文件旁边都有 `.sha256`，建议先核对再运行：
+
+```bash
+sha256sum -c pyscan-linux-x64.tar.gz.sha256
+tar -xzf pyscan-linux-x64.tar.gz
+./pyscan --version
+```
+
+> 首次在 macOS 运行若提示「无法验证开发者」：右键 → 打开，或
+> `xattr -d com.apple.quarantine ./pyscan`（二进制没有签名）。
+> Windows 的 SmartScreen 同理，点「更多信息 → 仍要运行」。
+
+> Linux arm64 与 macOS Intel 暂不提供预编译产物，请用下面的源码安装。
+
+### 方式三：从源码安装
+
+需要 Python 3.10+：
 
 ```bash
 uv tool install .
 pyscan --version
 ```
 
-`uv tool install` 会把 pyscan 装进独立的工具环境，不污染当前项目的虚拟环境。
-
-### 方式二：pipx
+也可以：
 
 ```bash
-pipx install .
-pyscan --version
-```
-
-### 方式三：从源码运行
-
-```bash
-uv sync
+pipx install .          # 或 pip install .
+uv sync                 # 开发模式
 uv run pyscan --help
 ```
 
-### 方式四：pip
+安装后也可以用 `python -m pyscan` 运行：
+
+```bash
+python -m pyscan --version
+```
+
+### 方式四：pip 安装到当前虚拟环境
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install .
 pyscan --version
-```
-
-安装后也可以这样运行：
-
-```bash
-python -m pyscan --help
 ```
 
 ## ⚙️ 配置
@@ -225,7 +271,13 @@ pyscan scan -s 192.168.1 --protocol none -q -o result.json
 │   ├── prober.py        # 协议探测
 │   └── scanner.py       # 并发扫描调度
 ├── tests/
-├── .github/workflows/ci.yml
+├── packaging/launcher.py # PyInstaller 入口
+├── pyscan.spec          # PyInstaller 单文件配置
+├── install.sh           # Linux / macOS 安装脚本
+├── install.ps1          # Windows 安装脚本
+├── .github/workflows/
+│   ├── ci.yml
+│   └── release.yml
 ├── .pre-commit-config.yaml
 ├── CHANGELOG.md
 ├── LICENSE
@@ -260,6 +312,14 @@ uv build
 uv venv /tmp/verify
 uv pip install --python /tmp/verify/bin/python dist/*.whl
 /tmp/verify/bin/pyscan --version
+```
+
+构建当前平台的单文件程序（PyInstaller）：
+
+```bash
+uv sync --all-extras
+uv run pyinstaller --clean --noconfirm pyscan.spec
+./dist/pyscan --version
 ```
 
 ## 📝 更新日志
