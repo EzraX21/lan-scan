@@ -19,6 +19,7 @@
 - 新增 PyInstaller 单文件构建与 `release.yml`：打 `v*` tag 时发布
   Linux x64 / Windows x64 / macOS arm64 产物及 SHA256。
 - 新增 `install.sh` / `install.ps1` 一键安装脚本，支持指定版本、安装目录和仓库。
+- README 添加终端演示 GIF（`docs/demo.gif`）。
 
 ### 移除
 
