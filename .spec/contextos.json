@@ -4,16 +4,9 @@
     "root": "/home/xin/.dsh/projects/default-workspace-42",
     "createdAt": "2026-12-03T01:04:51.740Z"
   },
-  "changes": {
-    "rename-lan-scan": {
-      "title": "重命名为 lan-scan 并创建 GitHub 仓库",
-      "status": "planned",
-      "createdAt": "2026-12-03T01:37:03.095Z",
-      "updatedAt": "2026-12-03T01:37:12.778Z"
-    }
-  },
+  "changes": {},
   "version": 1,
-  "updatedAt": "2026-12-03T01:37:12.778Z",
+  "updatedAt": "2026-12-03T01:41:01.301Z",
   "archived": [
     {
       "slug": "organize-pyscan",
@@ -39,19 +32,24 @@
       "slug": "release-packaging",
       "at": "2026-12-03T01:35:00.419Z",
       "path": "/home/xin/.dsh/projects/default-workspace-42/openspec/changes/archive/2026-12-03-release-packaging"
+    },
+    {
+      "slug": "rename-lan-scan",
+      "at": "2026-12-03T01:40:54.414Z",
+      "path": "/home/xin/.dsh/projects/default-workspace-42/openspec/changes/archive/2026-12-03-rename-lan-scan"
     }
   ],
   "lastHandoff": {
-    "at": "2026-12-03T01:35:06.453Z",
+    "at": "2026-12-03T01:41:01.301Z",
     "agent": "session-6f61ad9e-de0b-4c6b-8dcf-cc14cd735bcd",
-    "turn": 4,
-    "file": "sessions/2026-12-03T01-35-06-452Z.md",
+    "turn": 5,
+    "file": "sessions/2026-12-03T01-41-01-299Z.md",
     "next": [
-      "发布链路：PyInstaller spec + release.yml 在 v* tag 时构建 pyscan-linux-x64 / pyscan-windows-x64 / pyscan-macos-arm64，并生成 SHA256。",
-      "安装脚本：install.sh（Linux/macOS）与 install.ps1（Windows），默认仓库 EzraX21/pyscan，可用 --repo / PYSCAN_REPO 覆盖。",
-      "本地验证：uv sync --all-extras；uv run pyinstaller --clean --noconfirm pyscan.spec；./dist/pyscan --version。",
-      "常规验证：uv run pytest -q、uv run ruff check src tests packaging、uv run ruff format --check src tests packaging、uv build。",
-      "首次发布：创建 GitHub 仓库并推送，打 v0.2.0 tag，等待 release workflow 产出三个平台文件。"
+      "GitHub 仓库：https://github.com/EzraX21/lan-scan（public，main）。",
+      "命名：发行包/仓库 lan-scan，Python 包 lan_scan，命令 lan-scan，模块 python -m lan_scan；环境变量 LAN_SCAN_*，配置 ~/.config/lan-scan/config.json。",
+      "验证：uv sync --all-extras && uv run pytest -q；uv run lan-scan --version；uv build；uv run pyinstaller --clean --noconfirm lan-scan.spec。",
+      "首次发布：git tag v0.2.0 && git push origin v0.2.0，然后查看 release workflow 产物。",
+      "安装：install.sh / install.ps1 默认仓库已改为 EzraX21/lan-scan。"
     ]
   }
 }
