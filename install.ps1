@@ -1,15 +1,15 @@
-# pyscan 一键安装脚本（Windows PowerShell）
+# lan-scan 一键安装脚本（Windows PowerShell）
 #
-#   irm https://raw.githubusercontent.com/EzraX21/pyscan/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/EzraX21/lan-scan/main/install.ps1 | iex
 #
 # 参数：
 #   -Version v0.2.0     安装指定版本（默认 latest）
-#   -InstallDir <目录>  安装目录（默认 %LOCALAPPDATA%\pyscan）
-#   -Repo owner/repo    指定 GitHub 仓库（默认 EzraX21/pyscan）
+#   -InstallDir <目录>  安装目录（默认 %LOCALAPPDATA%\lan-scan）
+#   -Repo owner/repo    指定 GitHub 仓库（默认 EzraX21/lan-scan）
 param(
     [string]$Version = "latest",
-    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA "pyscan"),
-    [string]$Repo = "EzraX21/pyscan"
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA "lan-scan"),
+    [string]$Repo = "EzraX21/lan-scan"
 )
 
 $ErrorActionPreference = "Stop"
@@ -18,11 +18,11 @@ if ($Version -ne "latest" -and -not $Version.StartsWith("v")) {
     $Version = "v$Version"
 }
 
-$asset = "pyscan-windows-x64.zip"
+$asset = "lan-scan-windows-x64.zip"
 $base = "https://github.com/$Repo/releases"
 $url = if ($Version -eq "latest") { "$base/latest/download/$asset" } else { "$base/download/$Version/$asset" }
 
-$tmp = Join-Path $env:TEMP ("pyscan-" + [guid]::NewGuid().ToString("N"))
+$tmp = Join-Path $env:TEMP ("lan-scan-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tmp | Out-Null
 
 try {
@@ -49,7 +49,7 @@ try {
     }
     Expand-Archive -Path (Join-Path $tmp $asset) -DestinationPath $InstallDir -Force
 
-    $exe = Join-Path $InstallDir "pyscan.exe"
+    $exe = Join-Path $InstallDir "lan-scan.exe"
     Write-Host "→ 已安装: $exe"
     & $exe --version
 

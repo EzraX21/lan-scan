@@ -21,7 +21,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="pyscan",
+    name="lan-scan",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

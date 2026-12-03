@@ -1,21 +1,21 @@
 #!/bin/sh
-# pyscan 一键安装脚本（Linux / macOS）
+# lan-scan 一键安装脚本（Linux / macOS）
 #
-#   curl -fsSL https://raw.githubusercontent.com/EzraX21/pyscan/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/EzraX21/lan-scan/main/install.sh | sh
 #
 # 可选参数：
 #   --version v0.2.0   安装指定版本（默认 latest）
 #   --dir ~/bin        安装目录（默认 ~/.local/bin）
-#   --repo owner/repo  指定 GitHub 仓库（默认 EzraX21/pyscan）
+#   --repo owner/repo  指定 GitHub 仓库（默认 EzraX21/lan-scan）
 #
-# 也可以用环境变量 PYSCAN_VERSION / PYSCAN_INSTALL_DIR / PYSCAN_REPO。
+# 也可以用环境变量 LAN_SCAN_VERSION / LAN_SCAN_INSTALL_DIR / LAN_SCAN_REPO。
 set -eu
 
-REPO="${PYSCAN_REPO:-EzraX21/pyscan}"
-BIN="pyscan"
-VERSION="${PYSCAN_VERSION:-latest}"
-INSTALL_DIR="${PYSCAN_INSTALL_DIR:-$HOME/.local/bin}"
-BASE_URL="${PYSCAN_BASE_URL:-https://github.com/$REPO/releases}"
+REPO="${LAN_SCAN_REPO:-EzraX21/lan-scan}"
+BIN="lan-scan"
+VERSION="${LAN_SCAN_VERSION:-latest}"
+INSTALL_DIR="${LAN_SCAN_INSTALL_DIR:-$HOME/.local/bin}"
+BASE_URL="${LAN_SCAN_BASE_URL:-https://github.com/$REPO/releases}"
 
 usage() {
     cat <<'EOF'
@@ -23,10 +23,10 @@ usage() {
 
   --version <v>   指定版本，例如 v0.2.0（默认 latest）
   --dir <目录>    安装目录（默认 ~/.local/bin）
-  --repo <repo>   GitHub 仓库，格式 owner/repo（默认 EzraX21/pyscan）
+  --repo <repo>   GitHub 仓库，格式 owner/repo（默认 EzraX21/lan-scan）
   -h, --help      显示本帮助
 
-也支持环境变量 PYSCAN_VERSION / PYSCAN_INSTALL_DIR / PYSCAN_REPO / PYSCAN_BASE_URL。
+也支持环境变量 LAN_SCAN_VERSION / LAN_SCAN_INSTALL_DIR / LAN_SCAN_REPO / LAN_SCAN_BASE_URL。
 EOF
 }
 

@@ -29,6 +29,6 @@ scan.json
 result.json
 
 # Local release artifacts
-pyscan-*-*.tar.gz
-pyscan-*-*.zip
-pyscan-*-*.sha256
+lan-scan-*-*.tar.gz
+lan-scan-*-*.zip
+lan-scan-*-*.sha256

@@ -101,7 +101,7 @@ class DeviceProber:
     def check_http(self, ip: str, port: int) -> str | None:
         """探测 HTTP 服务响应头，返回 Server 字段或 ``HTTP/<port>``。"""
         request = (
-            f"HEAD / HTTP/1.0\r\nHost: {ip}\r\nUser-Agent: pyscan\r\nConnection: close\r\n\r\n"
+            f"HEAD / HTTP/1.0\r\nHost: {ip}\r\nUser-Agent: lan-scan\r\nConnection: close\r\n\r\n"
         )
         try:
             with self._connection(ip, port) as sock:

@@ -1,4 +1,4 @@
-# pyscan
+# lan-scan
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -12,7 +12,7 @@
 ## 🎬 示例输出
 
 ```text
-$ pyscan scan -s 192.168.1 --protocol none
+$ lan-scan scan -s 192.168.1 --protocol none
 ╭────────────── 📡 局域网设备扫描报告 (192.168.1.0/24) ──────────────╮
 │ IP 地址         │ 设备分类       │ 系统 / 型号推测   │ 协议握手特征   │
 ├─────────────────┼────────────────┼───────────────────┼────────────────┤
@@ -36,11 +36,11 @@ $ pyscan scan -s 192.168.1 --protocol none
   - `5000/80/8080/tcp` HTTP / AirPlay → Apple 设备、路由器或 Web 设备
 - `rich` 表格、`plain` 文本、`quiet` 静默三种输出方式，可导出 JSON。
 - 平台化配置文件、环境变量覆盖、旧版配置兼容。
-- 提供 `pyscan` 命令与 `python -m pyscan` 两种入口。
+- 提供 `lan-scan` 命令与 `python -m lan_scan` 两种入口。
 
 ## 📦 安装
 
-pyscan 不发布到 PyPI。优先用 GitHub Release 的单文件程序；没有对应平台的产物时，
+lan-scan 不发布到 PyPI。优先用 GitHub Release 的单文件程序；没有对应平台的产物时，
 可以走源码安装。
 
 ### 方式一：一条命令安装（推荐）
@@ -48,48 +48,48 @@ pyscan 不发布到 PyPI。优先用 GitHub Release 的单文件程序；没有�
 Linux / macOS：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EzraX21/pyscan/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/EzraX21/lan-scan/main/install.sh | sh
 ```
 
 Windows PowerShell：
 
 ```powershell
-irm https://raw.githubusercontent.com/EzraX21/pyscan/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/EzraX21/lan-scan/main/install.ps1 | iex
 ```
 
 脚本做的事：识别系统和架构 → 从最新 Release 下载对应单文件 → 校验 SHA256 →
-装到 `~/.local/bin`（Windows 是 `%LOCALAPPDATA%\pyscan`）→ 提示把目录加进 PATH。
+装到 `~/.local/bin`（Windows 是 `%LOCALAPPDATA%\lan-scan`）→ 提示把目录加进 PATH。
 
 装指定版本 / 指定目录：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/EzraX21/pyscan/main/install.sh \
+curl -fsSL https://raw.githubusercontent.com/EzraX21/lan-scan/main/install.sh \
   | sh -s -- --version v0.2.0 --dir ~/bin
 ```
 
-> 安装脚本默认仓库是 `EzraX21/pyscan`。如果实际仓库名不同，替换上面的 URL；
-> `install.sh` 也可以用 `--repo owner/repo` 或 `PYSCAN_REPO` 覆盖。
+> 安装脚本默认仓库是 `EzraX21/lan-scan`。如果实际仓库名不同，替换上面的 URL；
+> `install.sh` 也可以用 `--repo owner/repo` 或 `LAN_SCAN_REPO` 覆盖。
 
 ### 方式二：手动下载
 
-到 [Releases](https://github.com/EzraX21/pyscan/releases) 下载对应平台的文件：
+到 [Releases](https://github.com/EzraX21/lan-scan/releases) 下载对应平台的文件：
 
 | 平台 | 文件 |
 | :--- | :--- |
-| Linux x86_64 | `pyscan-linux-x64.tar.gz` |
-| Windows x86_64 | `pyscan-windows-x64.zip` |
-| macOS Apple Silicon | `pyscan-macos-arm64.tar.gz` |
+| Linux x86_64 | `lan-scan-linux-x64.tar.gz` |
+| Windows x86_64 | `lan-scan-windows-x64.zip` |
+| macOS Apple Silicon | `lan-scan-macos-arm64.tar.gz` |
 
 每个文件旁边都有 `.sha256`，建议先核对再运行：
 
 ```bash
-sha256sum -c pyscan-linux-x64.tar.gz.sha256
-tar -xzf pyscan-linux-x64.tar.gz
-./pyscan --version
+sha256sum -c lan-scan-linux-x64.tar.gz.sha256
+tar -xzf lan-scan-linux-x64.tar.gz
+./lan-scan --version
 ```
 
 > 首次在 macOS 运行若提示「无法验证开发者」：右键 → 打开，或
-> `xattr -d com.apple.quarantine ./pyscan`（二进制没有签名）。
+> `xattr -d com.apple.quarantine ./lan-scan`（二进制没有签名）。
 > Windows 的 SmartScreen 同理，点「更多信息 → 仍要运行」。
 
 > Linux arm64 与 macOS Intel 暂不提供预编译产物，请用下面的源码安装。
@@ -100,7 +100,7 @@ tar -xzf pyscan-linux-x64.tar.gz
 
 ```bash
 uv tool install .
-pyscan --version
+lan-scan --version
 ```
 
 也可以：
@@ -108,13 +108,13 @@ pyscan --version
 ```bash
 pipx install .          # 或 pip install .
 uv sync                 # 开发模式
-uv run pyscan --help
+uv run lan-scan --help
 ```
 
-安装后也可以用 `python -m pyscan` 运行：
+安装后也可以用 `python -m lan_scan` 运行：
 
 ```bash
-python -m pyscan --version
+python -m lan_scan --version
 ```
 
 ### 方式四：pip 安装到当前虚拟环境
@@ -123,7 +123,7 @@ python -m pyscan --version
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install .
-pyscan --version
+lan-scan --version
 ```
 
 ## ⚙️ 配置
@@ -132,13 +132,13 @@ pyscan --version
 
 ```bash
 # 1. 交互式保存（默认写到平台配置目录）
-pyscan config
+lan-scan config
 
 # 2. 检查代理端口是否可连通
-pyscan health
+lan-scan health
 
 # 3. 扫描
-pyscan scan -s 192.168.1
+lan-scan scan -s 192.168.1
 ```
 
 配置文件示例：
@@ -157,17 +157,17 @@ pyscan scan -s 192.168.1
 
 默认路径：
 
-- Linux / macOS：`~/.config/pyscan/config.json`（尊重 `XDG_CONFIG_HOME`）
-- Windows：`%APPDATA%\pyscan\config.json`
-- 可用 `PYSCAN_CONFIG=/path/to/config.json` 覆盖。
+- Linux / macOS：`~/.config/lan-scan/config.json`（尊重 `XDG_CONFIG_HOME`）
+- Windows：`%APPDATA%\lan-scan\config.json`
+- 可用 `LAN_SCAN_CONFIG=/path/to/config.json` 覆盖。
 
 也可以用环境变量：
 
 ```bash
-export PYSCAN_PROTOCOL="socks5"
-export PYSCAN_HOST="127.0.0.1"
-export PYSCAN_PORT="1080"
-export PYSCAN_SUBNET="192.168.1"
+export LAN_SCAN_PROTOCOL="socks5"
+export LAN_SCAN_HOST="127.0.0.1"
+export LAN_SCAN_PORT="1080"
+export LAN_SCAN_SUBNET="192.168.1"
 ```
 
 优先级：**命令行参数 > 环境变量 > 配置文件 > 默认值**。
@@ -175,23 +175,23 @@ export PYSCAN_SUBNET="192.168.1"
 ## 🖥️ 常用命令
 
 ```bash
-pyscan --help
-pyscan --version
+lan-scan --help
+lan-scan --version
 
 # 直连扫描
-pyscan scan -s 192.168.1 --protocol none
+lan-scan scan -s 192.168.1 --protocol none
 
 # 通过本地 SOCKS5 代理扫描
-pyscan scan -s 192.168.1 --protocol socks5 --host 127.0.0.1 -p 1080
+lan-scan scan -s 192.168.1 --protocol socks5 --host 127.0.0.1 -p 1080
 
 # 只找 iOS 设备（更快）
-pyscan scan -s 192.168.1 --protocol none --ios-only
+lan-scan scan -s 192.168.1 --protocol none --ios-only
 
 # 纯文本输出
-pyscan scan -s 192.168.1 --protocol none --style plain
+lan-scan scan -s 192.168.1 --protocol none --style plain
 
 # 静默扫描并导出 JSON，适合脚本
-pyscan scan -s 192.168.1 --protocol none -q -o result.json
+lan-scan scan -s 192.168.1 --protocol none -q -o result.json
 ```
 
 ## 📋 `scan` 参数
@@ -213,16 +213,15 @@ pyscan scan -s 192.168.1 --protocol none -q -o result.json
 
 | 配置项 | 环境变量 | 默认值 |
 | :--- | :--- | :--- |
-| `subnet` | `PYSCAN_SUBNET` | `192.168.223` |
-| `proxy_protocol` | `PYSCAN_PROTOCOL` | `socks5` |
-| `proxy_host` | `PYSCAN_HOST` | `127.0.0.1` |
-| `proxy_port` | `PYSCAN_PORT` | `1080` |
-| `timeout` | `PYSCAN_TIMEOUT` | `0.8` |
-| `workers` | `PYSCAN_WORKERS` | `30` |
-| `style` | `PYSCAN_STYLE` | `rich` |
+| `subnet` | `LAN_SCAN_SUBNET` | `192.168.223` |
+| `proxy_protocol` | `LAN_SCAN_PROTOCOL` | `socks5` |
+| `proxy_host` | `LAN_SCAN_HOST` | `127.0.0.1` |
+| `proxy_port` | `LAN_SCAN_PORT` | `1080` |
+| `timeout` | `LAN_SCAN_TIMEOUT` | `0.8` |
+| `workers` | `LAN_SCAN_WORKERS` | `30` |
+| `style` | `LAN_SCAN_STYLE` | `rich` |
 
-兼容旧版本：主配置文件不存在时会读取 `~/.lan-scanner.json`；`LAN_SCAN_*`
-环境变量作为 `PYSCAN_*` 的后备。
+兼容旧版本：主配置文件不存在时会读取 `~/.lan-scanner.json`。
 
 ## 📤 JSON 输出
 
@@ -251,7 +250,7 @@ pyscan scan -s 192.168.1 --protocol none -q -o result.json
 - **配置权限**：配置文件以 0600 权限原子写入，尽量只允许当前用户读写。
 - **识别是启发式的**：设备关闭服务、防火墙拦截、代理不允许目标端口时会漏报。
 - 只响应 HTTP 的设备会被归为 `router`，即使它实际是 NAS、打印机或摄像头。
-- 部分代理或中间设备可能伪造 TCP 握手；pyscan 会尽量发送真实协议包，但
+- 部分代理或中间设备可能伪造 TCP 握手；lan-scan 会尽量发送真实协议包，但
   无法完全消除误报。
 - iOS 的 lockdownd 端口可能被系统关闭；`--ios-only` 只适用于可访问 62078 的设备。
 - 扫描 254 个地址、每个地址最多 6 次探测，最坏情况下耗时较长，可降低
@@ -262,9 +261,9 @@ pyscan scan -s 192.168.1 --protocol none -q -o result.json
 
 ```text
 .
-├── src/pyscan/
+├── src/lan_scan/
 │   ├── __init__.py      # 版本号
-│   ├── __main__.py      # python -m pyscan
+│   ├── __main__.py      # python -m lan_scan
 │   ├── _entry.py        # console script 入口
 │   ├── cli.py           # Typer 命令
 │   ├── config.py        # 配置读取/校验/写入
@@ -272,7 +271,7 @@ pyscan scan -s 192.168.1 --protocol none -q -o result.json
 │   └── scanner.py       # 并发扫描调度
 ├── tests/
 ├── packaging/launcher.py # PyInstaller 入口
-├── pyscan.spec          # PyInstaller 单文件配置
+├── lan-scan.spec          # PyInstaller 单文件配置
 ├── install.sh           # Linux / macOS 安装脚本
 ├── install.ps1          # Windows 安装脚本
 ├── .github/workflows/
@@ -294,7 +293,7 @@ uv sync --extra dev
 uv run pytest -q
 uv run ruff check .
 uv run ruff format --check .
-uv run pyscan --help
+uv run lan-scan --help
 ```
 
 安装 pre-commit 钩子：
@@ -311,15 +310,15 @@ pre-commit run --all-files
 uv build
 uv venv /tmp/verify
 uv pip install --python /tmp/verify/bin/python dist/*.whl
-/tmp/verify/bin/pyscan --version
+/tmp/verify/bin/lan-scan --version
 ```
 
 构建当前平台的单文件程序（PyInstaller）：
 
 ```bash
 uv sync --all-extras
-uv run pyinstaller --clean --noconfirm pyscan.spec
-./dist/pyscan --version
+uv run pyinstaller --clean --noconfirm lan-scan.spec
+./dist/lan-scan --version
 ```
 
 ## 📝 更新日志

@@ -1,4 +1,4 @@
-"""pyscan 命令入口。"""
+"""lan-scan 命令入口。"""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from .config import (
 from .scanner import LanScanner
 
 app = typer.Typer(
-    name="pyscan",
+    name="lan-scan",
     help="🚀 跨代理局域网设备扫描与类型识别命令行工具",
     add_completion=False,
     no_args_is_help=True,
@@ -36,7 +36,7 @@ err_console = Console(stderr=True)
 
 def _version_callback(value: bool) -> None:
     if value:
-        console.print(f"pyscan {__version__}")
+        console.print(f"lan-scan {__version__}")
         raise typer.Exit()
 
 
@@ -93,7 +93,9 @@ def _prompt_positive_float(label: str, default: float) -> float:
 def config() -> None:
     """⚙ 交互式配置目标网段与代理参数"""
     current = load_config()
-    console.print(Panel.fit("⚙  [bold cyan]pyscan 交互式配置向导[/bold cyan]", border_style="cyan"))
+    console.print(
+        Panel.fit("⚙  [bold cyan]lan-scan 交互式配置向导[/bold cyan]", border_style="cyan")
+    )
 
     subnet = _prompt_subnet(current["subnet"])
     protocol = _prompt_choice(

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from pyscan.prober import DeviceProber
-from pyscan.scanner import LanScanner
+from lan_scan.prober import DeviceProber
+from lan_scan.scanner import LanScanner
 
 
 class FakeProber:

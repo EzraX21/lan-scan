@@ -1,5 +1,5 @@
 [project]
-name = "pyscan"
+name = "lan-scan"
 version = "0.2.0"
 description = "跨代理局域网设备扫描与类型识别命令行工具"
 readme = "README.md"
@@ -37,7 +37,7 @@ dev = [
 packaging = ["pyinstaller>=6.0"]
 
 [project.scripts]
-pyscan = "pyscan._entry:main"
+lan-scan = "lan_scan._entry:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
@@ -45,7 +45,7 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = "src"
-module-name = "pyscan"
+module-name = "lan_scan"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -59,4 +59,4 @@ target-version = "py310"
 select = ["E", "F", "I", "W", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
-"src/pyscan/cli.py" = ["B008"]
+"src/lan_scan/cli.py" = ["B008"]

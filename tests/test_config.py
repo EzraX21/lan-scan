@@ -6,7 +6,7 @@ import stat
 
 import pytest
 
-from pyscan import config
+from lan_scan import config
 
 
 def clear_env(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -87,12 +87,12 @@ def test_environment_overrides_file(tmp_path, monkeypatch: pytest.MonkeyPatch) -
     path = tmp_path / "config.json"
     config.save_config({"workers": 4, "subnet": "192.168.1"}, path)
 
-    monkeypatch.setenv("PYSCAN_SUBNET", "10.1.2")
-    monkeypatch.setenv("PYSCAN_PROTOCOL", "HTTP")
-    monkeypatch.setenv("PYSCAN_PORT", "1081")
-    monkeypatch.setenv("PYSCAN_TIMEOUT", "0.5")
-    monkeypatch.setenv("PYSCAN_WORKERS", "12")
-    monkeypatch.setenv("PYSCAN_STYLE", "plain")
+    monkeypatch.setenv("LAN_SCAN_SUBNET", "10.1.2")
+    monkeypatch.setenv("LAN_SCAN_PROTOCOL", "HTTP")
+    monkeypatch.setenv("LAN_SCAN_PORT", "1081")
+    monkeypatch.setenv("LAN_SCAN_TIMEOUT", "0.5")
+    monkeypatch.setenv("LAN_SCAN_WORKERS", "12")
+    monkeypatch.setenv("LAN_SCAN_STYLE", "plain")
 
     loaded = config.load_config(path)
     assert loaded["subnet"] == "10.1.2"
@@ -103,7 +103,7 @@ def test_environment_overrides_file(tmp_path, monkeypatch: pytest.MonkeyPatch) -
     assert loaded["style"] == "plain"
 
 
-def test_legacy_environment_names_are_fallbacks(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_environment_values_apply_without_file(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
     clear_env(monkeypatch)
     monkeypatch.setenv("LAN_SCAN_WORKERS", "9")
     monkeypatch.setenv("LAN_SCAN_SUBNET", "172.16.0")
@@ -114,8 +114,8 @@ def test_legacy_environment_names_are_fallbacks(tmp_path, monkeypatch: pytest.Mo
 
 def test_invalid_environment_values_are_ignored(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
     clear_env(monkeypatch)
-    monkeypatch.setenv("PYSCAN_PORT", "not-a-port")
-    monkeypatch.setenv("PYSCAN_WORKERS", "9999")
+    monkeypatch.setenv("LAN_SCAN_PORT", "not-a-port")
+    monkeypatch.setenv("LAN_SCAN_WORKERS", "9999")
     loaded = config.load_config(tmp_path / "missing.json")
     assert loaded["proxy_port"] == config.DEFAULT_CONFIG["proxy_port"]
     assert loaded["workers"] == config.DEFAULT_CONFIG["workers"]
@@ -124,14 +124,14 @@ def test_invalid_environment_values_are_ignored(tmp_path, monkeypatch: pytest.Mo
 def test_default_config_path_respects_xdg(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
     if os.name == "nt":
         pytest.skip("XDG_CONFIG_HOME 仅适用于类 Unix 平台")
-    monkeypatch.delenv("PYSCAN_CONFIG", raising=False)
+    monkeypatch.delenv("LAN_SCAN_CONFIG", raising=False)
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
-    assert config.default_config_path() == tmp_path / "pyscan" / "config.json"
+    assert config.default_config_path() == tmp_path / "lan-scan" / "config.json"
 
 
-def test_pyscan_config_overrides_default_path(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
-    target = tmp_path / "custom" / "pyscan.json"
-    monkeypatch.setenv("PYSCAN_CONFIG", str(target))
+def test_lan_scan_config_overrides_default_path(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+    target = tmp_path / "custom" / "lan-scan.json"
+    monkeypatch.setenv("LAN_SCAN_CONFIG", str(target))
     assert config.default_config_path() == target
 
 
@@ -143,7 +143,7 @@ def test_legacy_config_file_is_read_as_fallback(tmp_path, monkeypatch: pytest.Mo
     home.mkdir()
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
-    monkeypatch.delenv("PYSCAN_CONFIG", raising=False)
+    monkeypatch.delenv("LAN_SCAN_CONFIG", raising=False)
     (home / ".lan-scanner.json").write_text(
         json.dumps({"workers": 7, "subnet": "10.9.8"}), encoding="utf-8"
     )

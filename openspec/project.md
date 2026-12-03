@@ -1,8 +1,8 @@
-# pyscan — project context
+# lan-scan — project context
 
 ## Why
 
-pyscan 解决的是「只能通过 SOCKS5/HTTP 代理访问目标路由器内网」时的设备发现与
+lan-scan 解决的是「只能通过 SOCKS5/HTTP 代理访问目标路由器内网」时的设备发现与
 类型识别问题：用户需要快速知道 `192.168.x.0/24` 里有哪些设备、分别是手机、
 电脑还是路由器。直接扫描通常只能看到代理的 TCP 假应答，因此项目用真实协议
 握手（lockdownd / SMB / SSH / HTTP）做二次确认。
@@ -26,7 +26,7 @@ pyscan 解决的是「只能通过 SOCKS5/HTTP 代理访问目标路由器内网
 
 ## Conventions
 
-- `src/pyscan/` 包 + `pyscan` console script + `python -m pyscan`；构建使用 `uv_build`，CI 与 pre-commit 随仓库提供。
+- `src/lan_scan/` 包 + `lan-scan` console script + `python -m lan_scan`；构建使用 `uv_build`，CI 与 pre-commit 随仓库提供。
 - 测试使用 pytest，覆盖纯逻辑与 CLI 冒烟；不依赖真实局域网。
 - 代码风格由 ruff 约束（line-length 100，py310，E/F/I/UP/B）。
 - 中文 CLI 文案与 README 保持一致；文档中的命令必须可直接复制运行。

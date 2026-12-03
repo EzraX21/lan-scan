@@ -1,7 +1,7 @@
 name: Release
 
 # 打 v* tag 时构建各平台单文件可执行程序，挂到 GitHub Release。
-# pyscan 不发布到 PyPI：用户下载即用，或者用 install.sh / install.ps1 一键安装。
+# lan-scan 不发布到 PyPI：用户下载即用，或者用 install.sh / install.ps1 一键安装。
 on:
   push:
     tags:
@@ -20,12 +20,12 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            asset: pyscan-linux-x64
+            asset: lan-scan-linux-x64
           - os: windows-latest
-            asset: pyscan-windows-x64
+            asset: lan-scan-windows-x64
           # 只出 Apple Silicon 的 macOS 产物；Intel Mac 走源码安装（见 install.sh）
           - os: macos-latest
-            asset: pyscan-macos-arm64
+            asset: lan-scan-macos-arm64
     steps:
       - uses: actions/checkout@v4
 
@@ -40,20 +40,20 @@ jobs:
         run: uv sync --locked --all-extras
 
       - name: Build single-file executable
-        run: uv run pyinstaller --clean --noconfirm pyscan.spec
+        run: uv run pyinstaller --clean --noconfirm lan-scan.spec
 
       - name: Smoke-test the executable
         shell: bash
         run: |
-          ./dist/pyscan${EXE} --version
-          ./dist/pyscan${EXE} health --protocol none
+          ./dist/lan-scan${EXE} --version
+          ./dist/lan-scan${EXE} health --protocol none
         env:
           EXE: ${{ runner.os == 'Windows' && '.exe' || '' }}
 
       - name: Package (Linux / macOS)
         if: runner.os != 'Windows'
         run: |
-          tar -czf "${ASSET}.tar.gz" -C dist pyscan
+          tar -czf "${ASSET}.tar.gz" -C dist lan-scan
           if command -v sha256sum >/dev/null 2>&1; then
             sha256sum "${ASSET}.tar.gz" > "${ASSET}.tar.gz.sha256"
           else
@@ -66,7 +66,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          Compress-Archive -Path dist/pyscan.exe -DestinationPath "${{ matrix.asset }}.zip"
+          Compress-Archive -Path dist/lan-scan.exe -DestinationPath "${{ matrix.asset }}.zip"
           (Get-FileHash "${{ matrix.asset }}.zip" -Algorithm SHA256).Hash.ToLower() + "  ${{ matrix.asset }}.zip" | Out-File "${{ matrix.asset }}.zip.sha256" -Encoding ascii
 
       - name: Upload to GitHub Release

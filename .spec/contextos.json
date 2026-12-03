@@ -4,9 +4,16 @@
     "root": "/home/xin/.dsh/projects/default-workspace-42",
     "createdAt": "2026-12-03T01:04:51.740Z"
   },
-  "changes": {},
+  "changes": {
+    "rename-lan-scan": {
+      "title": "重命名为 lan-scan 并创建 GitHub 仓库",
+      "status": "planned",
+      "createdAt": "2026-12-03T01:37:03.095Z",
+      "updatedAt": "2026-12-03T01:37:12.778Z"
+    }
+  },
   "version": 1,
-  "updatedAt": "2026-12-03T01:35:06.454Z",
+  "updatedAt": "2026-12-03T01:37:12.778Z",
   "archived": [
     {
       "slug": "organize-pyscan",

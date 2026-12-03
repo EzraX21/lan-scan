@@ -7,9 +7,10 @@
 
 ### 变更
 
-- 重组为 `src/pyscan/` 包，提供 `pyscan` console script 与 `python -m pyscan`。
-- 配置默认路径改为平台配置目录（XDG / APPDATA），保留旧
-  `~/.lan-scanner.json` 与 `LAN_SCAN_*` 兼容；配置读写加入校验和 0600 权限。
+- 项目更名为 `lan-scan`：包 `lan_scan`、命令 `lan-scan`、环境变量 `LAN_SCAN_*`。
+- 重组为 `src/lan_scan/` 包，提供 `lan-scan` console script 与 `python -m lan_scan`。
+- 配置默认路径改为平台配置目录（XDG / APPDATA）下的 `lan-scan` 目录，保留旧
+  `~/.lan-scanner.json` 读取兼容；配置读写加入校验和 0600 权限。
 - CLI 修复 `--port` / `--workers` / `--timeout` 传 `0` 时被默认值覆盖的问题；
   新增 `--version`；扫描输出目录自动创建并处理写入错误。
 - 扫描器支持注入 prober；探测 socket 统一在 `finally` 中关闭。
@@ -21,7 +22,7 @@
 ### 移除
 
 - 压缩包自带的 Windows `.venv/` 和没有提交的空 `.git/`。
-- 根目录 `main.py` 脚本入口（改用 `pyscan` 或 `python -m pyscan`）。
+- 根目录 `main.py` 脚本入口（改用 `lan-scan` 或 `python -m lan_scan`）。
 
 ## [0.1.0] - 2026-12-02
 

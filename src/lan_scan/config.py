@@ -4,11 +4,11 @@
 
 支持的源：
 
-- ``PYSCAN_CONFIG`` 指定配置文件路径；
-- Linux/macOS 默认 ``~/.config/pyscan/config.json``（尊重 ``XDG_CONFIG_HOME``）；
-- Windows 默认 ``%APPDATA%\\pyscan\\config.json``；
+- ``LAN_SCAN_CONFIG`` 指定配置文件路径；
+- Linux/macOS 默认 ``~/.config/lan-scan/config.json``（尊重 ``XDG_CONFIG_HOME``）；
+- Windows 默认 ``%APPDATA%\\lan-scan\\config.json``；
 - 旧版 ``~/.lan-scanner.json`` 在默认路径不存在时自动读取；
-- 旧版 ``LAN_SCAN_*`` 环境变量作为新 ``PYSCAN_*`` 的后备。
+- 其余配置项由 ``LAN_SCAN_*`` 环境变量覆盖。
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Final
 
-APP_NAME: Final = "pyscan"
+APP_NAME: Final = "lan-scan"
 PROTOCOLS: Final = frozenset({"socks5", "http", "none"})
 STYLES: Final = frozenset({"rich", "plain"})
 
@@ -36,19 +36,19 @@ DEFAULT_CONFIG: Final[dict[str, Any]] = {
 }
 
 _ENV_VARS: Final[dict[str, tuple[str, ...]]] = {
-    "subnet": ("PYSCAN_SUBNET", "LAN_SCAN_SUBNET"),
-    "proxy_protocol": ("PYSCAN_PROTOCOL", "LAN_SCAN_PROTOCOL"),
-    "proxy_host": ("PYSCAN_HOST", "LAN_SCAN_HOST"),
-    "proxy_port": ("PYSCAN_PORT", "LAN_SCAN_PORT"),
-    "timeout": ("PYSCAN_TIMEOUT", "LAN_SCAN_TIMEOUT"),
-    "workers": ("PYSCAN_WORKERS", "LAN_SCAN_WORKERS"),
-    "style": ("PYSCAN_STYLE", "LAN_SCAN_STYLE"),
+    "subnet": ("LAN_SCAN_SUBNET",),
+    "proxy_protocol": ("LAN_SCAN_PROTOCOL",),
+    "proxy_host": ("LAN_SCAN_HOST",),
+    "proxy_port": ("LAN_SCAN_PORT",),
+    "timeout": ("LAN_SCAN_TIMEOUT",),
+    "workers": ("LAN_SCAN_WORKERS",),
+    "style": ("LAN_SCAN_STYLE",),
 }
 
 
 def default_config_path() -> Path:
     """返回当前平台的默认配置文件路径。"""
-    override = os.environ.get("PYSCAN_CONFIG")
+    override = os.environ.get("LAN_SCAN_CONFIG")
     if override:
         return Path(override).expanduser()
 

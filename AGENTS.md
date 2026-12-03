@@ -24,13 +24,13 @@ Then implement, verify, and archive the change when its tasks are done. The `spe
 
 ## Current work
 
-- No open change.
+- `rename-lan-scan` — 重命名为 lan-scan 并创建 GitHub 仓库 (0/5 tasks)
 
 ## Capabilities
 
 - (No capability specs yet; add `openspec/specs/<capability>/spec.md`.)
 
-_Last generated: 2026-12-03T01:35:06.454Z_
+_Last generated: 2026-12-03T01:40:15.287Z_
 <!-- dsh-spec-kit:end -->
 
 ## User notes

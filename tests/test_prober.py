@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from pyscan.prober import DeviceProber
+from lan_scan.prober import DeviceProber
 
 
 class FakeSocket:

@@ -1,4 +1,4 @@
-"""支持 ``python -m pyscan``。"""
+"""支持 ``python -m lan_scan``。"""
 
 from ._entry import main
 

@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from pyscan import cli
-from pyscan.config import DEFAULT_CONFIG
+from lan_scan import cli
+from lan_scan.config import DEFAULT_CONFIG
 
 runner = CliRunner()
 
@@ -90,8 +90,8 @@ def test_scan_does_not_silently_replace_zero_port(
 
 
 def test_config_command_writes_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    config_file = tmp_path / "pyscan.json"
-    monkeypatch.setenv("PYSCAN_CONFIG", str(config_file))
+    config_file = tmp_path / "lan-scan.json"
+    monkeypatch.setenv("LAN_SCAN_CONFIG", str(config_file))
     monkeypatch.setattr(cli, "load_config", lambda: dict(DEFAULT_CONFIG))
 
     result = runner.invoke(cli.app, ["config"], input="192.168.1\nnone\n0.5\n10\nplain\n")
