@@ -1,0 +1,105 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from pyscan import cli
+from pyscan.config import DEFAULT_CONFIG
+
+runner = CliRunner()
+
+
+def test_help_lists_commands() -> None:
+    result = runner.invoke(cli.app, ["--help"])
+    assert result.exit_code == 0
+    assert "config" in result.output
+    assert "health" in result.output
+    assert "scan" in result.output
+
+
+def test_version_option() -> None:
+    result = runner.invoke(cli.app, ["--version"])
+    assert result.exit_code == 0
+    assert "0.2.0" in result.output
+
+
+def test_health_none_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cli, "load_config", lambda: dict(DEFAULT_CONFIG))
+    result = runner.invoke(cli.app, ["health", "--protocol", "none"])
+    assert result.exit_code == 0
+    assert "直连模式" in result.output
+
+
+def test_scan_quiet_writes_json(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(cli, "load_config", lambda: dict(DEFAULT_CONFIG))
+
+    class FakeScanner:
+        def __init__(self, *args, **kwargs) -> None:
+            self.args = args
+
+        def run(self, ios_only: bool = False, on_step=None) -> list[dict[str, str]]:
+            return [
+                {
+                    "ip": "192.168.1.2",
+                    "type": "pc",
+                    "os": "Windows",
+                    "evidence": "TCP/445 SMB",
+                }
+            ]
+
+    monkeypatch.setattr(cli, "LanScanner", FakeScanner)
+    output = tmp_path / "nested" / "result.json"
+
+    result = runner.invoke(
+        cli.app,
+        [
+            "scan",
+            "-s",
+            "192.168.1",
+            "--protocol",
+            "none",
+            "-q",
+            "-o",
+            str(output),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert json.loads(output.read_text(encoding="utf-8"))[0]["ip"] == "192.168.1.2"
+
+
+def test_scan_rejects_invalid_subnet(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cli, "load_config", lambda: dict(DEFAULT_CONFIG))
+    result = runner.invoke(cli.app, ["scan", "-s", "not-a-subnet", "--protocol", "none", "-q"])
+    assert result.exit_code != 0
+    assert "无效网段" in result.output + (result.stderr or "")
+
+
+def test_scan_does_not_silently_replace_zero_port(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(cli, "load_config", lambda: dict(DEFAULT_CONFIG))
+    result = runner.invoke(
+        cli.app, ["scan", "-s", "127.0.0", "--protocol", "none", "-p", "0", "-q"]
+    )
+    assert result.exit_code != 0
+    assert "端口" in result.output + (result.stderr or "")
+
+
+def test_config_command_writes_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    config_file = tmp_path / "pyscan.json"
+    monkeypatch.setenv("PYSCAN_CONFIG", str(config_file))
+    monkeypatch.setattr(cli, "load_config", lambda: dict(DEFAULT_CONFIG))
+
+    result = runner.invoke(cli.app, ["config"], input="192.168.1\nnone\n0.5\n10\nplain\n")
+
+    assert result.exit_code == 0, result.output
+    saved = json.loads(config_file.read_text(encoding="utf-8"))
+    assert saved["subnet"] == "192.168.1"
+    assert saved["proxy_protocol"] == "none"
+    assert saved["timeout"] == 0.5
+    assert saved["workers"] == 10
+    assert saved["style"] == "plain"

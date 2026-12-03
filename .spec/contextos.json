@@ -1,0 +1,30 @@
+{
+  "project": {
+    "name": "default-workspace-42",
+    "root": "/home/xin/.dsh/projects/default-workspace-42",
+    "createdAt": "2026-12-03T01:04:51.740Z"
+  },
+  "changes": {},
+  "version": 1,
+  "updatedAt": "2026-12-03T01:15:12.810Z",
+  "archived": [
+    {
+      "slug": "organize-pyscan",
+      "at": "2026-12-03T01:14:29.441Z",
+      "path": "/home/xin/.dsh/projects/default-workspace-42/openspec/changes/archive/2026-12-03-organize-pyscan"
+    }
+  ],
+  "lastHandoff": {
+    "at": "2026-12-03T01:15:12.810Z",
+    "agent": "session-6f61ad9e-de0b-4c6b-8dcf-cc14cd735bcd",
+    "turn": 1,
+    "file": "sessions/2026-12-03T01-15-12-782Z.md",
+    "next": [
+      "阅读 openspec/changes/archive/2026-12-03-organize-pyscan/ 了解本次整理范围与设计决策。",
+      "新增功能前先为 pyscan-cli 建立 capability spec，再开新的 change。",
+      "修改代码后运行：uv sync --extra dev && uv run pytest -q && uv run ruff check . && uv run ruff format --check .",
+      "验证 CLI：uv run pyscan --help、uv run pyscan health --protocol none。",
+      "发布构建：uv build。"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyscan"
+version = "0.2.0"
+description = "跨代理局域网设备扫描与类型识别命令行工具"
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["lan", "scanner", "socks5", "http-proxy", "cli"]
+dependencies = [
+    "pysocks>=1.7.1",
+    # Typer 0.20+ 目前会把 --help / --version 渲染成 <bool>，先固定在 0.19.x
+    "typer>=0.19,<0.20",
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+pyscan = "pyscan.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pyscan"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/pyscan/cli.py" = ["B008"]

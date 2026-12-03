@@ -1,0 +1,7 @@
+# Decisions
+
+- 2026-12-03: 采用 `src/pyscan/` layout + hatchling；入口为 `pyscan = pyscan.cli:app`，同时支持 `python -m pyscan`。
+- 2026-12-03: 配置默认路径改为平台配置目录，保留 `~/.lan-scanner.json` 读取兼容和 `LAN_SCAN_*` 环境变量后备。
+- 2026-12-03: 依赖固定 `typer>=0.19,<0.20`，规避新版把 `--help`/`--version` 渲染成 `<bool>` 的回归。
+- 2026-12-03: 扫描器通过 `Prober` Protocol 注入探测实现，测试不依赖真实网络。
+- 2026-12-03: 移除压缩包自带的 `.venv/` 与无提交的 `.git/`，仓库由项目 keeper 管理。
