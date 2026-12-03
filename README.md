@@ -13,8 +13,12 @@
 
 ![lan-scan 终端演示](docs/demo.gif)
 
-演示内容：`lan-scan --version`，以及
-`lan-scan scan -s 192.168.1 --protocol none` 的彩色表格和汇总。
+上面 4 步都是真机运行，扫的是本机所在的 `192.168.1.0/24`（254 个地址，5 秒左右扫完）：
+
+1. `--version`：确认装的是哪个版本。
+2. `health --protocol none`：直连模式不经过代理，先确认通道状态。
+3. `scan -s 192.168.1`：并发扫描并做协议握手，识别出 2 台电脑（SSH banner）和 2 台网关 / Web 设备（HTTP Server 头），最后是分类汇总。
+4. `-o lan-report.json`：同一份结果导出 JSON，`head` 出来看格式，方便接脚本或告警。
 
 ## ✨ 功能
 
