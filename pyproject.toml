@@ -1,14 +1,26 @@
-[build-system]
-requires = ["hatchling>=1.25"]
-build-backend = "hatchling.build"
-
 [project]
 name = "pyscan"
 version = "0.2.0"
 description = "跨代理局域网设备扫描与类型识别命令行工具"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
-keywords = ["lan", "scanner", "socks5", "http-proxy", "cli"]
+keywords = ["lan", "scanner", "socks5", "http-proxy", "cli", "typer", "rich"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Networking",
+    "Topic :: Utilities",
+]
 dependencies = [
     "pysocks>=1.7.1",
     # Typer 0.20+ 目前会把 --help / --version 渲染成 <bool>，先固定在 0.19.x
@@ -20,17 +32,22 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
+    "pre-commit>=3.7",
 ]
 
 [project.scripts]
-pyscan = "pyscan.cli:app"
+pyscan = "pyscan._entry:main"
 
-[tool.hatch.build.targets.wheel]
-packages = ["pyscan"]
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = "src"
+module-name = "pyscan"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
 addopts = "-ra"
 
 [tool.ruff]
@@ -38,7 +55,7 @@ line-length = 100
 target-version = "py310"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["E", "F", "I", "W", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
-"pyscan/cli.py" = ["B008"]
+"src/pyscan/cli.py" = ["B008"]

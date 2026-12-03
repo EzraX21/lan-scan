@@ -1,6 +1,6 @@
 # 整理 pyscan 项目结构与工程配置
 
-> 后续变更 `flatten-pyscan-layout` 已将包移至根目录 `pyscan/`；本文保留当时的 src layout 记录。
+> 后续经历 `flat-modules` / `reference-architecture` 两次调整，最终为 `src/pyscan/` 包；本文保留当时的 src layout 记录。
 
 Change: `organize-pyscan`
 

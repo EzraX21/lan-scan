@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+
+      - name: Sync dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Run tests
+        run: uv run --no-sync pytest -q
+
+      - name: Report interpreter used
+        run: uv run --no-sync python -VV
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --locked --extra dev
+
+      - name: Ruff check
+        run: uv run --no-sync ruff check src tests
+
+      - name: Ruff format check
+        run: uv run --no-sync ruff format --check src tests
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Build sdist and wheel
+        run: uv build
+
+      - name: Check the built wheel installs and runs
+        run: |
+          WHEEL=$(ls dist/*.whl)
+          uv venv /tmp/verify
+          uv pip install --python /tmp/verify/bin/python "$WHEEL"
+          /tmp/verify/bin/pyscan --version
+          /tmp/verify/bin/python -m pyscan --version
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/

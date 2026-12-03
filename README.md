@@ -1,13 +1,31 @@
-# 🚀 pyscan
+# pyscan
 
-轻量级 **跨代理局域网设备扫描与类型识别** 命令行工具。适合通过 SOCKS5 / HTTP
-代理桥接访问目标路由器内网的场景：扫描 `/24` 网段，按协议握手特征区分手机、
-电脑与路由器，并输出终端表格或 JSON。
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+跨代理局域网设备扫描与类型识别 CLI：通过 SOCKS5 / HTTP 代理或直连扫描 `/24`
+网段，用协议握手特征区分手机、电脑和路由器，输出 Rich 表格、纯文本或 JSON。
 
 > ⚠️ 仅用于你拥有或已获得明确授权的网络。未经授权的端口扫描可能违反法律或
 > 网络使用政策。
 
-## 功能
+## 🎬 示例输出
+
+```text
+$ pyscan scan -s 192.168.1 --protocol none
+╭────────────── 📡 局域网设备扫描报告 (192.168.1.0/24) ──────────────╮
+│ IP 地址         │ 设备分类       │ 系统 / 型号推测   │ 协议握手特征   │
+├─────────────────┼────────────────┼───────────────────┼────────────────┤
+│ 192.168.1.1     │ 🌐 路由器/Web  │ 路由器 / Web设备  │ OpenWrt uHTTPd │
+│ 192.168.1.23    │ 📱 手机/平板   │ iOS (iPhone/iPad) │ TCP/62078      │
+│ 192.168.1.40    │ 💻 电脑        │ Windows           │ TCP/445 SMB    │
+╰─────────────────┴────────────────┴───────────────────┴────────────────╯
+╭──────────────────────────────────────────────────────────────────────╮
+│ 通道: none://127.0.0.1:1080   总计: 3 台   📱 手机: 1   💻 电脑: 1   │
+╰──────────────────────────────────────────────────────────────────────╯
+```
+
+## ✨ 功能
 
 - 扫描 `x.x.x.1` ~ `x.x.x.254`，默认 30 个并发线程，超时可调。
 - 支持 SOCKS5、HTTP 代理和直连（`none`）三种通道。
@@ -18,88 +36,122 @@
   - `5000/80/8080/tcp` HTTP / AirPlay → Apple 设备、路由器或 Web 设备
 - `rich` 表格、`plain` 文本、`quiet` 静默三种输出方式，可导出 JSON。
 - 平台化配置文件、环境变量覆盖、旧版配置兼容。
-- `pyscan` 命令与 `python -m pyscan` 两种入口。
+- 提供 `pyscan` 命令与 `python -m pyscan` 两种入口。
 
-## 环境要求
+## 📦 安装
 
-- Python 3.10+
-- 依赖：`pysocks`、`typer`、`rich`（开发依赖：`pytest`、`ruff`）
+本项目未发布到 PyPI，从当前源码安装即可。
 
-## 安装
+### 方式一：uv tool（推荐）
 
-### 使用 uv（推荐）
+```bash
+uv tool install .
+pyscan --version
+```
+
+`uv tool install` 会把 pyscan 装进独立的工具环境，不污染当前项目的虚拟环境。
+
+### 方式二：pipx
+
+```bash
+pipx install .
+pyscan --version
+```
+
+### 方式三：从源码运行
 
 ```bash
 uv sync
 uv run pyscan --help
 ```
 
-### 使用 pip
+### 方式四：pip
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -e .
-pyscan --help
+pip install .
+pyscan --version
 ```
 
-## 快速开始
-
-```bash
-# 1. 交互式写入配置
-pyscan config
-
-# 2. 检查代理通道
-pyscan health
-
-# 3. 扫描（示例：通过本地 SOCKS5 代理扫描 192.168.1.0/24）
-pyscan scan -s 192.168.1 --protocol socks5 --host 127.0.0.1 -p 1080
-```
-
-直连模式：
-
-```bash
-pyscan scan -s 192.168.1 --protocol none
-```
-
-只找 iOS 设备（更快）：
-
-```bash
-pyscan scan -s 192.168.1 --protocol none --ios-only
-```
-
-导出 JSON：
-
-```bash
-pyscan scan -s 192.168.1 --protocol none -q -o result.json
-```
-
-`python -m pyscan` 与 `pyscan` 等价：
+安装后也可以这样运行：
 
 ```bash
 python -m pyscan --help
 ```
 
-## 命令与参数
+## ⚙️ 配置
 
-### `pyscan config`
+三步完成：保存代理/网段 → 检查代理通道 → 开始扫描。
 
-交互式配置目标网段、代理协议、代理地址、端口、超时、线程数和输出风格。
+```bash
+# 1. 交互式保存（默认写到平台配置目录）
+pyscan config
 
-### `pyscan health`
+# 2. 检查代理端口是否可连通
+pyscan health
 
-检查代理端口是否可连通。直连模式直接返回成功。
+# 3. 扫描
+pyscan scan -s 192.168.1
+```
 
-| 选项 | 说明 |
-| --- | --- |
-| `--protocol` | 临时指定 `socks5` / `http` / `none` |
-| `--host` | 临时指定代理地址 |
-| `-p, --port` | 临时指定代理端口 |
+配置文件示例：
 
-### `pyscan scan`
+```json
+{
+  "subnet": "192.168.1",
+  "proxy_protocol": "socks5",
+  "proxy_host": "127.0.0.1",
+  "proxy_port": 1080,
+  "timeout": 0.8,
+  "workers": 30,
+  "style": "rich"
+}
+```
+
+默认路径：
+
+- Linux / macOS：`~/.config/pyscan/config.json`（尊重 `XDG_CONFIG_HOME`）
+- Windows：`%APPDATA%\pyscan\config.json`
+- 可用 `PYSCAN_CONFIG=/path/to/config.json` 覆盖。
+
+也可以用环境变量：
+
+```bash
+export PYSCAN_PROTOCOL="socks5"
+export PYSCAN_HOST="127.0.0.1"
+export PYSCAN_PORT="1080"
+export PYSCAN_SUBNET="192.168.1"
+```
+
+优先级：**命令行参数 > 环境变量 > 配置文件 > 默认值**。
+
+## 🖥️ 常用命令
+
+```bash
+pyscan --help
+pyscan --version
+
+# 直连扫描
+pyscan scan -s 192.168.1 --protocol none
+
+# 通过本地 SOCKS5 代理扫描
+pyscan scan -s 192.168.1 --protocol socks5 --host 127.0.0.1 -p 1080
+
+# 只找 iOS 设备（更快）
+pyscan scan -s 192.168.1 --protocol none --ios-only
+
+# 纯文本输出
+pyscan scan -s 192.168.1 --protocol none --style plain
+
+# 静默扫描并导出 JSON，适合脚本
+pyscan scan -s 192.168.1 --protocol none -q -o result.json
+```
+
+## 📋 `scan` 参数
 
 | 选项 | 默认值 | 说明 |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | `-s, --subnet` | 配置文件 | 目标网段，支持 `192.168.1`、`192.168.1.0/24` 或 `192.168.1.254`（统一按前三段扫描） |
 | `--protocol` | 配置文件 | `socks5` / `http` / `none` |
 | `--host` | 配置文件 | 代理地址 |
@@ -111,18 +163,10 @@ python -m pyscan --help
 | `-q, --quiet` | 关闭 | 不输出终端界面（仍可配合 `-o` 导出） |
 | `-o, --output` | 无 | JSON 导出路径；父目录不存在时自动创建 |
 
-## 配置文件
-
-默认路径：
-
-- Linux / macOS：`~/.config/pyscan/config.json`（尊重 `XDG_CONFIG_HOME`）
-- Windows：`%APPDATA%\pyscan\config.json`
-- 可用 `PYSCAN_CONFIG=/path/to/config.json` 覆盖。
-
-优先级：**环境变量 > 配置文件 > 默认值**。
+## 🗂️ 配置文件与环境变量
 
 | 配置项 | 环境变量 | 默认值 |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | `subnet` | `PYSCAN_SUBNET` | `192.168.223` |
 | `proxy_protocol` | `PYSCAN_PROTOCOL` | `socks5` |
 | `proxy_host` | `PYSCAN_HOST` | `127.0.0.1` |
@@ -134,14 +178,7 @@ python -m pyscan --help
 兼容旧版本：主配置文件不存在时会读取 `~/.lan-scanner.json`；`LAN_SCAN_*`
 环境变量作为 `PYSCAN_*` 的后备。
 
-示例：
-
-```bash
-PYSCAN_SUBNET=10.0.0 PYSCAN_PROTOCOL=http PYSCAN_PORT=8080 \
-  pyscan scan -q -o scan.json
-```
-
-## JSON 输出
+## 📤 JSON 输出
 
 ```json
 [
@@ -153,71 +190,82 @@ PYSCAN_SUBNET=10.0.0 PYSCAN_PROTOCOL=http PYSCAN_PORT=8080 \
   },
   {
     "ip": "192.168.1.40",
-    "type": "router",
-    "os": "路由器 / Web设备",
-    "evidence": "nginx/1.18.0"
+    "type": "pc",
+    "os": "Windows",
+    "evidence": "TCP/445 SMB"
   }
 ]
 ```
 
 `type` 取值：`phone`（手机/平板）、`pc`（电脑）、`router`（路由器/Web 设备）。
 
-## 识别原理与限制
+## 🔒 安全与限制
 
-识别是**启发式**的，不能保证 100% 准确：
-
-- 设备关闭了对应服务、防火墙拦截、代理不允许访问目标端口时，会漏报。
+- **授权**：只扫描你拥有或获授权的网络。端口扫描可能触发 IDS/IPS 告警。
+- **配置权限**：配置文件以 0600 权限原子写入，尽量只允许当前用户读写。
+- **识别是启发式的**：设备关闭服务、防火墙拦截、代理不允许目标端口时会漏报。
 - 只响应 HTTP 的设备会被归为 `router`，即使它实际是 NAS、打印机或摄像头。
 - 部分代理或中间设备可能伪造 TCP 握手；pyscan 会尽量发送真实协议包，但
   无法完全消除误报。
 - iOS 的 lockdownd 端口可能被系统关闭；`--ios-only` 只适用于可访问 62078 的设备。
 - 扫描 254 个地址、每个地址最多 6 次探测，最坏情况下耗时较长，可降低
   `-t` 或提高 `-w`。
+- 项目不进行登录、漏洞利用或凭证尝试。
 
-## 项目结构
+## 📁 项目结构
 
 ```text
 .
+├── src/pyscan/
+│   ├── __init__.py      # 版本号
+│   ├── __main__.py      # python -m pyscan
+│   ├── _entry.py        # console script 入口
+│   ├── cli.py           # Typer 命令
+│   ├── config.py        # 配置读取/校验/写入
+│   ├── prober.py        # 协议探测
+│   └── scanner.py       # 并发扫描调度
+├── tests/
+├── .github/workflows/ci.yml
+├── .pre-commit-config.yaml
+├── CHANGELOG.md
+├── LICENSE
 ├── pyproject.toml
-├── README.md
-├── uv.lock
-├── pyscan/
-│   ├── __init__.py
-│   ├── __main__.py
-│   ├── cli.py
-│   ├── config.py
-│   ├── prober.py
-│   └── scanner.py
-└── tests/
-    ├── test_cli.py
-    ├── test_config.py
-    ├── test_prober.py
-    └── test_scanner.py
+└── uv.lock
 ```
 
-## 开发
+采用 `src/` layout：测试和安装都只使用构建后的包，避免从仓库根目录误导入。
+
+## 🧪 开发与测试
 
 ```bash
 uv sync --extra dev
-uv run pytest
+uv run pytest -q
 uv run ruff check .
-uv build
+uv run ruff format --check .
+uv run pyscan --help
 ```
 
-运行单测或只跑某个文件：
+安装 pre-commit 钩子：
 
 ```bash
-uv run pytest -q
-uv run pytest tests/test_prober.py -q
+uv tool install pre-commit
+pre-commit install
+pre-commit run --all-files
 ```
 
-## 从旧版本迁移
+构建并检查 wheel：
 
-- 旧版 `python main.py <command>` 改为 `pyscan <command>` 或
-  `python -m pyscan <command>`。
-- 源码从根目录的 `main.py` / `config.py` / `prober.py` / `scanner.py`
-  移入 `pyscan/`，自定义脚本请改为 `from pyscan.prober import DeviceProber`
-  这类导入。
-- 配置默认路径从 `~/.lan-scanner.json` 改为平台配置目录；旧文件会被自动读取，
-  下次保存时写入新路径。
-- 旧版 `LAN_SCAN_*` 环境变量仍然可用，推荐逐步换成 `PYSCAN_*`。
+```bash
+uv build
+uv venv /tmp/verify
+uv pip install --python /tmp/verify/bin/python dist/*.whl
+/tmp/verify/bin/pyscan --version
+```
+
+## 📝 更新日志
+
+见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 📄 许可证
+
+MIT，详见 [LICENSE](LICENSE)。

@@ -1,5 +1,7 @@
 # Design — flatten-pyscan-layout
 
+> 后续变更最终回到 `src/pyscan/` 包；本文保留当时的根目录 `pyscan/` 包记录。
+
 ## Approach
 
 把包放到仓库根目录：`pyscan/`。这是单 CLI 项目最常见的布局，安装、`python -m pyscan`

@@ -1,5 +1,7 @@
 # 去掉 src layout，改为根目录 pyscan 包
 
+> 后续变更最终回到 `src/pyscan/` 包；本文保留当时的根目录 `pyscan/` 包记录。
+
 Change: `flatten-pyscan-layout`
 
 ## Why

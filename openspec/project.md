@@ -23,7 +23,7 @@ pyscan 解决的是「只能通过 SOCKS5/HTTP 代理访问目标路由器内网
 
 ## Conventions
 
-- 根目录 `pyscan/` 包（单 CLI，不使用 src layout）；模块按 `cli` / `config` / `prober` / `scanner` 拆分。
+- `src/pyscan/` 包 + `pyscan` console script + `python -m pyscan`；构建使用 `uv_build`，CI 与 pre-commit 随仓库提供。
 - 测试使用 pytest，覆盖纯逻辑与 CLI 冒烟；不依赖真实局域网。
 - 代码风格由 ruff 约束（line-length 100，py310，E/F/I/UP/B）。
 - 中文 CLI 文案与 README 保持一致；文档中的命令必须可直接复制运行。

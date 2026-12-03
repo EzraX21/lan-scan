@@ -25,3 +25,5 @@ Thumbs.db
 
 # Local scan output
 scan-result.json
+scan.json
+result.json

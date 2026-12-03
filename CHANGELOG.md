@@ -1,0 +1,30 @@
+# Changelog
+
+本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)，格式参考
+[Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
+
+## [0.2.0] - 2026-12-03
+
+### 变更
+
+- 重组为 `src/pyscan/` 包，提供 `pyscan` console script 与 `python -m pyscan`。
+- 配置默认路径改为平台配置目录（XDG / APPDATA），保留旧
+  `~/.lan-scanner.json` 与 `LAN_SCAN_*` 兼容；配置读写加入校验和 0600 权限。
+- CLI 修复 `--port` / `--workers` / `--timeout` 传 `0` 时被默认值覆盖的问题；
+  新增 `--version`；扫描输出目录自动创建并处理写入错误。
+- 扫描器支持注入 prober；探测 socket 统一在 `finally` 中关闭。
+- 新增 pytest 测试、ruff 配置、CI、pre-commit、MIT 许可证和完整 README。
+
+### 移除
+
+- 压缩包自带的 Windows `.venv/` 和没有提交的空 `.git/`。
+- 根目录 `main.py` 脚本入口（改用 `pyscan` 或 `python -m pyscan`）。
+
+## [0.1.0] - 2026-12-02
+
+### 新增
+
+- 初始版本：通过 SOCKS5 / HTTP 代理或直连扫描 `/24` 网段。
+- 基于 62078 / 445 / 22 / 5000 / 80 / 8080 的协议握手识别 iOS、Windows、
+  Mac/Linux 和路由器/Web 设备。
+- `config`、`health`、`scan` 三个 Typer 命令，支持 rich/plain/quiet 和 JSON 导出。
