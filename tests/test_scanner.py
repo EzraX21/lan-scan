@@ -42,9 +42,8 @@ def test_run_scans_254_addresses_and_sorts_results() -> None:
     results = scanner.run(on_step=lambda: steps.append(1))
 
     assert [item["ip"] for item in results] == ["10.0.0.1", "10.0.0.3"]
+    assert {ip for ip, _ in fake.calls} == {f"10.0.0.{index}" for index in range(1, 255)}
     assert len(fake.calls) == 254
-    assert fake.calls[0][0] == "10.0.0.1"
-    assert fake.calls[-1][0] == "10.0.0.254"
     assert len(steps) == 254
 
 
