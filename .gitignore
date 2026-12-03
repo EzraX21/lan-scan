@@ -32,3 +32,7 @@ result.json
 lan-scan-*-*.tar.gz
 lan-scan-*-*.zip
 lan-scan-*-*.sha256
+
+# Agent / spec workspace artifacts (local only)
+sessions/
+state/
