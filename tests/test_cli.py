@@ -138,3 +138,34 @@ def test_configure_stdio_keeps_utf8_streams(monkeypatch: pytest.MonkeyPatch) -> 
 
     assert out.kwargs is None
     assert err.kwargs is None
+
+
+def test_scan_summary_panel_aligns_with_table(monkeypatch: pytest.MonkeyPatch) -> None:
+    """汇总框必须和表格同宽，否则终端里两截边框会错位。"""
+    monkeypatch.setattr(cli, "load_config", lambda: dict(DEFAULT_CONFIG))
+
+    class FakeScanner:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def run(self, ios_only: bool = False, on_step=None) -> list[dict[str, str]]:
+            return [
+                {"ip": "192.168.1.2", "type": "pc", "os": "Windows", "evidence": "TCP/445 SMB"},
+                {
+                    "ip": "192.168.1.1",
+                    "type": "router",
+                    "os": "路由器 / Web",
+                    "evidence": "HTTP/80",
+                },
+            ]
+
+    monkeypatch.setattr(cli, "LanScanner", FakeScanner)
+    result = runner.invoke(cli.app, ["scan", "-s", "192.168.1", "--protocol", "none"])
+    assert result.exit_code == 0, result.output
+
+    bottoms = [line for line in result.output.splitlines() if line.strip().startswith("╰")]
+    table_bottom = next(line for line in bottoms if "┴" in line)
+    panel_bottom = next(line for line in bottoms if "┴" not in line)
+    assert len(table_bottom) == len(panel_bottom), (
+        f"表格宽 {len(table_bottom)}，汇总框宽 {len(panel_bottom)}"
+    )

@@ -324,4 +324,9 @@ def scan(
     )
     if output is not None:
         summary += f"\n💾 已导出 JSON: [underline]{escape(str(output))}[/underline]"
-    console.print(Panel.fit(summary, border_style="cyan"))
+    if results:
+        # 汇总框跟上面的表格同宽，否则两截边框对不齐（表格窄的时候也和终端宽度取小）
+        width = min(console.measure(table).maximum, console.width)
+        console.print(Panel(summary, border_style="cyan", width=width))
+    else:
+        console.print(Panel.fit(summary, border_style="cyan"))
