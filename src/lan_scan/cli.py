@@ -5,13 +5,21 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import typer
 from rich import box
 from rich.console import Console
 from rich.markup import escape
 from rich.panel import Panel
-from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn
+from rich.progress import (
+    BarColumn,
+    Progress,
+    SpinnerColumn,
+    TaskProgressColumn,
+    TextColumn,
+    TimeElapsedColumn,
+)
 from rich.table import Table
 
 from . import __version__
@@ -44,6 +52,26 @@ def _configure_stdio() -> None:
 
 
 _configure_stdio()
+
+
+def _format_open_ports(device: dict[str, Any], limit: int = 8) -> str:
+    """把 open_ports 压缩成适合终端展示的文本。"""
+    raw = device.get("open_ports")
+    if not isinstance(raw, list) or not raw:
+        return "-"
+
+    labels: list[str] = []
+    for item in raw[:limit]:
+        if isinstance(item, dict):
+            port = item.get("port", "?")
+            service = str(item.get("service", "TCP"))
+            labels.append(f"{port}/{service}" if service != "TCP" else str(port))
+        else:
+            labels.append(str(item))
+    if len(raw) > limit:
+        labels.append(f"... (+{len(raw) - limit})")
+    return ", ".join(labels)
+
 
 app = typer.Typer(
     name="lan-scan",
@@ -195,11 +223,16 @@ def scan(
     workers: int | None = typer.Option(None, "-w", "--workers", help="并发线程数"),
     timeout: float | None = typer.Option(None, "-t", "--timeout", help="单端口超时秒数"),
     ios_only: bool = typer.Option(False, "--ios-only", help="极速模式：仅扫描 iOS 设备"),
+    full_ports: bool = typer.Option(
+        False,
+        "--full-ports",
+        help="全端口扫描：优先常见端口，再补全已发现主机的 1~65535 端口",
+    ),
     style: str | None = typer.Option(None, "--style", help="输出风格 (rich / plain)"),
     quiet: bool = typer.Option(False, "-q", "--quiet", help="静默模式：不输出终端界面"),
     output: Path | None = typer.Option(None, "-o", "--output", help="导出 JSON 结果路径"),
 ) -> None:
-    """📡 扫描局域网存活设备并识别手机/电脑"""
+    """📡 扫描局域网设备；可选全端口扫描并识别手机/电脑"""
     cfg = load_config()
 
     try:
@@ -217,6 +250,8 @@ def scan(
     out_style = (style or cfg["style"]).strip().lower()
     if out_style not in STYLES:
         raise typer.BadParameter(f"不支持的输出风格：{out_style}")
+    if full_ports and ios_only:
+        raise typer.BadParameter("--full-ports 与 --ios-only 不能同时使用")
 
     try:
         scanner = LanScanner(
@@ -226,11 +261,25 @@ def scan(
             p_port,
             n_timeout,
             n_workers,
+            full_ports=full_ports,
         )
     except ValueError as exc:
         raise typer.BadParameter(str(exc)) from exc
 
-    if not quiet and out_style == "rich":
+    if not quiet and out_style == "rich" and full_ports:
+        with Progress(
+            SpinnerColumn(),
+            TextColumn("[progress.description]{task.description}"),
+            TimeElapsedColumn(),
+            console=console,
+            transient=True,
+        ) as progress:
+            progress.add_task(
+                f"[cyan]正在全端口扫描 {target_subnet}.1~254（常见端口优先）...",
+                total=None,
+            )
+            results = scanner.run(ios_only=ios_only)
+    elif not quiet and out_style == "rich":
         with Progress(
             SpinnerColumn(),
             TextColumn("[progress.description]{task.description}"),
@@ -261,6 +310,7 @@ def scan(
     phones = sum(1 for device in results if device["type"] == "phone")
     pcs = sum(1 for device in results if device["type"] == "pc")
     routers = sum(1 for device in results if device["type"] == "router")
+    unknowns = sum(1 for device in results if device["type"] == "unknown")
 
     if out_style == "plain":
         console.print(
@@ -274,20 +324,30 @@ def scan(
                 tag = "📱 手机"
             elif device["type"] == "pc":
                 tag = "💻 电脑"
+            elif device["type"] == "unknown":
+                tag = "❓ 服务"
             else:
                 tag = "🌐 网关"
-            console.print(
+            line = (
                 f"{device['ip']:<15} | {tag} | {escape(device['os']):<18} | "
                 f"{escape(device['evidence'])}"
             )
+            if full_ports:
+                line += f" | 端口: {escape(_format_open_ports(device))}"
+            console.print(line)
         console.print("-" * 64)
-        console.print(
-            f"📊 汇总: 共 {len(results)} 台 (手机 {phones} | 电脑 {pcs} | 网关 {routers})"
-        )
+        summary_line = f"📊 汇总: 共 {len(results)} 台 (手机 {phones} | 电脑 {pcs} | 网关 {routers}"
+        if unknowns:
+            summary_line += f" | 服务 {unknowns}"
+        console.print(summary_line + ")")
         return
 
     table = Table(
-        title=f"📡 局域网设备扫描报告 ({target_subnet}.0/24)",
+        title=(
+            f"📡 局域网全端口扫描报告 ({target_subnet}.0/24)"
+            if full_ports
+            else f"📡 局域网设备扫描报告 ({target_subnet}.0/24)"
+        ),
         box=box.ROUNDED,
         header_style="bold cyan",
     )
@@ -295,20 +355,27 @@ def scan(
     table.add_column("设备分类", width=14)
     table.add_column("系统 / 型号推测", style="green", width=20)
     table.add_column("协议握手特征", style="dim")
+    if full_ports:
+        table.add_column("开放端口", style="cyan")
 
     for device in results:
         if device["type"] == "phone":
             category = "[bold magenta]📱 手机/平板[/bold magenta]"
         elif device["type"] == "pc":
             category = "[bold blue]💻 电脑[/bold blue]"
+        elif device["type"] == "unknown":
+            category = "[bold red]❓ 未识别服务[/bold red]"
         else:
             category = "[bold yellow]🌐 路由器/Web[/bold yellow]"
-        table.add_row(
+        row = [
             device["ip"],
             category,
             escape(device["os"]),
             escape(device["evidence"]),
-        )
+        ]
+        if full_ports:
+            row.append(escape(_format_open_ports(device)))
+        table.add_row(*row)
 
     if results:
         console.print(table)
@@ -322,6 +389,8 @@ def scan(
         f"💻 电脑: [bold blue]{pcs}[/bold blue]   "
         f"🌐 网关: [bold yellow]{routers}[/bold yellow]"
     )
+    if unknowns:
+        summary += f"   ❓ 服务: [bold red]{unknowns}[/bold red]"
     if output is not None:
         summary += f"\n💾 已导出 JSON: [underline]{escape(str(output))}[/underline]"
     if results:

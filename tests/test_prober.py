@@ -6,14 +6,22 @@ from lan_scan.prober import DeviceProber
 
 
 class FakeSocket:
-    def __init__(self, chunks: tuple[bytes, ...] = (), error: OSError | None = None):
+    def __init__(
+        self,
+        chunks: tuple[bytes, ...] = (),
+        error: OSError | None = None,
+        connect_error: OSError | None = None,
+    ):
         self.chunks = list(chunks)
         self.error = error
+        self.connect_error = connect_error
         self.sent = b""
         self.closed = False
         self.connected_to: tuple[str, int] | None = None
 
     def connect(self, address: tuple[str, int]) -> None:
+        if self.connect_error is not None:
+            raise self.connect_error
         self.connected_to = address
 
     def sendall(self, data: bytes) -> None:
@@ -32,6 +40,33 @@ def make_prober(monkeypatch: pytest.MonkeyPatch, sock: FakeSocket) -> DeviceProb
     prober = DeviceProber("none", "127.0.0.1", 1080)
     monkeypatch.setattr(prober, "_create_socket", lambda: sock)
     return prober
+
+
+def test_is_port_open_reports_connection_success_and_closes_socket(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sock = FakeSocket()
+    prober = make_prober(monkeypatch, sock)
+
+    assert prober.is_port_open("10.0.0.1", 2375) is True
+    assert sock.connected_to == ("10.0.0.1", 2375)
+    assert sock.closed is True
+
+
+def test_is_port_open_returns_false_when_connection_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sock = FakeSocket(connect_error=OSError("connection refused"))
+    prober = make_prober(monkeypatch, sock)
+
+    assert prober.is_port_open("10.0.0.1", 8080) is False
+    assert sock.closed is True
+
+
+def test_is_port_open_rejects_invalid_port() -> None:
+    prober = DeviceProber("none", "127.0.0.1", 1080)
+    with pytest.raises(ValueError):
+        prober.is_port_open("10.0.0.1", 0)
 
 
 def test_check_ios_detects_response_and_closes_socket(

@@ -71,6 +71,100 @@ def test_scan_quiet_writes_json(monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
     assert json.loads(output.read_text(encoding="utf-8"))[0]["ip"] == "192.168.1.2"
 
 
+def test_scan_full_ports_passes_flag_and_exports_open_ports(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(cli, "load_config", lambda: dict(DEFAULT_CONFIG))
+    captured: dict[str, object] = {}
+
+    class FakeScanner:
+        def __init__(self, *args, **kwargs) -> None:
+            captured["full_ports"] = kwargs.get("full_ports")
+
+        def run(self, ios_only: bool = False, on_step=None) -> list[dict[str, object]]:
+            return [
+                {
+                    "ip": "192.168.1.9",
+                    "type": "unknown",
+                    "os": "未识别服务",
+                    "evidence": "TCP/8123 Home Assistant",
+                    "open_ports": [
+                        {"port": 8123, "service": "Home Assistant"},
+                        {"port": 22, "service": "SSH"},
+                    ],
+                }
+            ]
+
+    monkeypatch.setattr(cli, "LanScanner", FakeScanner)
+    output = tmp_path / "full.json"
+
+    result = runner.invoke(
+        cli.app,
+        [
+            "scan",
+            "-s",
+            "192.168.1",
+            "--protocol",
+            "none",
+            "--full-ports",
+            "-q",
+            "-o",
+            str(output),
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert captured["full_ports"] is True
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert payload[0]["open_ports"][0] == {"port": 8123, "service": "Home Assistant"}
+
+
+def test_scan_full_ports_renders_unknown_host_and_port_labels(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(cli, "load_config", lambda: dict(DEFAULT_CONFIG))
+
+    class FakeScanner:
+        def __init__(self, *args, **kwargs) -> None:
+            pass
+
+        def run(self, ios_only: bool = False, on_step=None) -> list[dict[str, object]]:
+            return [
+                {
+                    "ip": "192.168.1.9",
+                    "type": "unknown",
+                    "os": "未识别服务",
+                    "evidence": "TCP/8123 Home Assistant",
+                    "open_ports": [
+                        {"port": 22, "service": "SSH"},
+                        {"port": 8123, "service": "Home Assistant"},
+                    ],
+                }
+            ]
+
+    monkeypatch.setattr(cli, "LanScanner", FakeScanner)
+    result = runner.invoke(
+        cli.app,
+        ["scan", "-s", "192.168.1", "--protocol", "none", "--full-ports", "--style", "plain"],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert "未识别服务" in result.output
+    assert "22/SSH" in result.output
+    assert "8123/Home Assistant" in result.output
+
+
+def test_scan_rejects_full_ports_with_ios_only(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cli, "load_config", lambda: dict(DEFAULT_CONFIG))
+    result = runner.invoke(
+        cli.app,
+        ["scan", "-s", "192.168.1", "--protocol", "none", "--full-ports", "--ios-only", "-q"],
+    )
+
+    assert result.exit_code != 0
+    assert "不能同时使用" in result.output + (result.stderr or "")
+
+
 def test_scan_rejects_invalid_subnet(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(cli, "load_config", lambda: dict(DEFAULT_CONFIG))
     result = runner.invoke(cli.app, ["scan", "-s", "not-a-subnet", "--protocol", "none", "-q"])
@@ -163,7 +257,7 @@ def test_scan_summary_panel_aligns_with_table(monkeypatch: pytest.MonkeyPatch) -
     result = runner.invoke(cli.app, ["scan", "-s", "192.168.1", "--protocol", "none"])
     assert result.exit_code == 0, result.output
 
-    bottoms = [line for line in result.output.splitlines() if line.strip().startswith("╰")]
+    bottoms = [line for line in result.output.splitlines() if line.strip().startswith(("╰", "└"))]
     table_bottom = next(line for line in bottoms if "┴" in line)
     panel_bottom = next(line for line in bottoms if "┴" not in line)
     assert len(table_bottom) == len(panel_bottom), (

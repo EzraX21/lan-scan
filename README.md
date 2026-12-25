@@ -5,7 +5,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 跨代理局域网设备扫描与类型识别 CLI：通过 SOCKS5 / HTTP 代理或直连扫描 `/24`
-网段，用协议握手特征区分手机、电脑和路由器，输出 Rich 表格、纯文本或 JSON。
+网段，用协议握手特征区分手机、电脑和路由器，并支持优先探测常见端口的
+`--full-ports` 全端口扫描，输出 Rich 表格、纯文本或 JSON。
 
 > ⚠️ 仅用于你拥有或已获得明确授权的网络。未经授权的端口扫描可能违反法律或
 > 网络使用政策。
@@ -24,12 +25,18 @@
 ## ✨ 功能
 
 - 扫描 `x.x.x.1` ~ `x.x.x.254`，默认 30 个并发线程，超时可调。
+- 可选 `--full-ports` 全端口扫描：先扫描所有地址的常见高价值端口，再为已发现
+  主机补齐 `1~65535` 的剩余 TCP 端口。
+- 常见端口覆盖 SSH（`22`、`2222`）、Docker（`2375/2376/2377`）、Portainer
+  （`9000/9443`）、Proxmox（`8006`）、Web 面板（`80/443/8080/8443/8888/10000`）、
+  常见容器应用、数据库和远程管理端口。
 - 支持 SOCKS5、HTTP 代理和直连（`none`）三种通道。
 - 通过协议级握手识别设备，而不是只看 TCP 端口是否可连接：
   - `62078/tcp` lockdownd → iPhone / iPad
   - `445/tcp` SMB → Windows
   - `22/tcp` SSH Banner → Mac / Linux
   - `5000/80/8080/tcp` HTTP / AirPlay → Apple 设备、路由器或 Web 设备
+- 全端口模式在 JSON 中返回带服务标签的 `open_ports`，终端结果增加开放端口列。
 - `rich` 表格、`plain` 文本、`quiet` 静默三种输出方式，可导出 JSON。
 - 平台化配置文件、环境变量覆盖、旧版配置兼容。
 - 提供 `lan-scan` 命令与 `python -m lan_scan` 两种入口。
@@ -183,6 +190,9 @@ lan-scan scan -s 192.168.1 --protocol socks5 --host 127.0.0.1 -p 1080
 # 只找 iOS 设备（更快）
 lan-scan scan -s 192.168.1 --protocol none --ios-only
 
+# 全端口扫描（常见端口优先，建议同时提高并发或降低超时）
+lan-scan scan -s 192.168.1 --protocol none --full-ports -w 128 -t 0.4
+
 # 纯文本输出
 lan-scan scan -s 192.168.1 --protocol none --style plain
 
@@ -200,7 +210,8 @@ lan-scan scan -s 192.168.1 --protocol none -q -o result.json
 | `-p, --port` | 配置文件 | 代理端口 |
 | `-w, --workers` | `30` | 并发线程数，1~256 |
 | `-t, --timeout` | `0.8` | 单个探测的超时秒数，0~60 |
-| `--ios-only` | 关闭 | 只探测 iOS 的 62078 端口 |
+| `--ios-only` | 关闭 | 只探测 iOS 的 62078 端口；与 `--full-ports` 互斥 |
+| `--full-ports` | 关闭 | 优先扫描常见端口，再补全已发现主机的 `1~65535` TCP 端口 |
 | `--style` | 配置文件 | `rich` 表格或 `plain` 文本 |
 | `-q, --quiet` | 关闭 | 不输出终端界面（仍可配合 `-o` 导出） |
 | `-o, --output` | 无 | JSON 导出路径；父目录不存在时自动创建 |
@@ -227,18 +238,28 @@ lan-scan scan -s 192.168.1 --protocol none -q -o result.json
     "ip": "192.168.1.23",
     "type": "phone",
     "os": "iOS (iPhone/iPad)",
-    "evidence": "TCP/62078 lockdownd"
+    "evidence": "TCP/62078 lockdownd",
+    "open_ports": [
+      {"port": 62078, "service": "Apple lockdownd"}
+    ]
   },
   {
     "ip": "192.168.1.40",
     "type": "pc",
     "os": "Windows",
-    "evidence": "TCP/445 SMB"
+    "evidence": "TCP/445 SMB",
+    "open_ports": [
+      {"port": 22, "service": "SSH"},
+      {"port": 2375, "service": "Docker API"},
+      {"port": 8080, "service": "HTTP / Web 面板"}
+    ]
   }
 ]
 ```
 
-`type` 取值：`phone`（手机/平板）、`pc`（电脑）、`router`（路由器/Web 设备）。
+`open_ports` 只在 `--full-ports` 模式出现，并按端口号升序排列；未知端口使用
+`service: "TCP"`。`type` 取值：`phone`（手机/平板）、`pc`（电脑）、`router`
+（路由器/Web 设备）、`unknown`（仅发现开放端口、尚未完成协议分类）。
 
 ## 🔒 安全与限制
 
@@ -249,8 +270,10 @@ lan-scan scan -s 192.168.1 --protocol none -q -o result.json
 - 部分代理或中间设备可能伪造 TCP 握手；lan-scan 会尽量发送真实协议包，但
   无法完全消除误报。
 - iOS 的 lockdownd 端口可能被系统关闭；`--ios-only` 只适用于可访问 62078 的设备。
-- 扫描 254 个地址、每个地址最多 6 次探测，最坏情况下耗时较长，可降低
-  `-t` 或提高 `-w`。
+- 默认模式扫描 254 个地址、每个地址最多 6 次探测；全端口模式先扫描所有地址的
+  常见端口，再只对命中常见端口的主机扫描其余端口，因此无常见服务响应的地址不会
+  被逐个做 65535 次连接。全端口扫描仍可能耗时较长，可降低 `-t` 或提高 `-w`
+  （最高 256），并确认代理允许对应目标端口。
 - 项目不进行登录、漏洞利用或凭证尝试。
 
 ## 📁 项目结构
@@ -263,7 +286,8 @@ lan-scan scan -s 192.168.1 --protocol none -q -o result.json
 │   ├── _entry.py        # console script 入口
 │   ├── cli.py           # Typer 命令
 │   ├── config.py        # 配置读取/校验/写入
-│   ├── prober.py        # 协议探测
+│   ├── ports.py         # 常见端口优先级与服务标签
+│   ├── prober.py        # 协议与端口探测
 │   └── scanner.py       # 并发扫描调度
 ├── tests/
 ├── docs/demo.gif        # README 演示

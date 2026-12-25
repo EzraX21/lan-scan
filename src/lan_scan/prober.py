@@ -19,10 +19,11 @@ from __future__ import annotations
 
 import contextlib
 from collections.abc import Iterator
+from typing import Any
 
 import socks
 
-DeviceInfo = dict[str, str]
+DeviceInfo = dict[str, Any]
 
 _PROTOCOL_MAP = {
     "socks5": socks.SOCKS5,
@@ -64,6 +65,16 @@ class DeviceProber:
         finally:
             with contextlib.suppress(OSError):
                 sock.close()
+
+    def is_port_open(self, ip: str, port: int) -> bool:
+        """通过当前通道探测 TCP 端口是否可连接。"""
+        if not 1 <= int(port) <= 65535:
+            raise ValueError(f"目标端口需在 1~65535 之间：{port!r}")
+        try:
+            with self._connection(ip, int(port)):
+                return True
+        except OSError:
+            return False
 
     def check_ios(self, ip: str) -> bool:
         """探测 iOS 专属同步端口 62078 (lockdownd)。"""
