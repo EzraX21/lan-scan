@@ -1,6 +1,6 @@
 [project]
 name = "lan-scan"
-version = "0.2.0"
+version = "0.3.0"
 description = "跨代理局域网设备扫描与类型识别命令行工具"
 readme = "README.md"
 license = "MIT"

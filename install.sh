@@ -4,7 +4,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/EzraX21/lan-scan/main/install.sh | sh
 #
 # 可选参数：
-#   --version v0.2.0   安装指定版本（默认 latest）
+#   --version v0.3.0   安装指定版本（默认 latest）
 #   --dir ~/bin        安装目录（默认 ~/.local/bin）
 #   --repo owner/repo  指定 GitHub 仓库（默认 EzraX21/lan-scan）
 #
@@ -21,7 +21,7 @@ usage() {
     cat <<'EOF'
 用法: install.sh [选项]
 
-  --version <v>   指定版本，例如 v0.2.0（默认 latest）
+  --version <v>   指定版本，例如 v0.3.0（默认 latest）
   --dir <目录>    安装目录（默认 ~/.local/bin）
   --repo <repo>   GitHub 仓库，格式 owner/repo（默认 EzraX21/lan-scan）
   -h, --help      显示本帮助

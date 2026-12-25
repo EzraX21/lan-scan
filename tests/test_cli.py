@@ -23,7 +23,7 @@ def test_help_lists_commands() -> None:
 def test_version_option() -> None:
     result = runner.invoke(cli.app, ["--version"])
     assert result.exit_code == 0
-    assert "0.2.0" in result.output
+    assert "0.3.0" in result.output
 
 
 def test_health_none_mode(monkeypatch: pytest.MonkeyPatch) -> None:

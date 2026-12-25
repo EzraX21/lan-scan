@@ -67,7 +67,7 @@ irm https://raw.githubusercontent.com/EzraX21/lan-scan/main/install.ps1 | iex
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/EzraX21/lan-scan/main/install.sh \
-  | sh -s -- --version v0.2.0 --dir ~/bin
+  | sh -s -- --version v0.3.0 --dir ~/bin
 ```
 
 > 安装脚本默认仓库是 `EzraX21/lan-scan`。如果实际仓库名不同，替换上面的 URL；

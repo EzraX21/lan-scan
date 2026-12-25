@@ -3,7 +3,7 @@
 #   irm https://raw.githubusercontent.com/EzraX21/lan-scan/main/install.ps1 | iex
 #
 # 参数：
-#   -Version v0.2.0     安装指定版本（默认 latest）
+#   -Version v0.3.0     安装指定版本（默认 latest）
 #   -InstallDir <目录>  安装目录（默认 %LOCALAPPDATA%\lan-scan）
 #   -Repo owner/repo    指定 GitHub 仓库（默认 EzraX21/lan-scan）
 param(
